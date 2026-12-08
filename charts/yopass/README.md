@@ -15,6 +15,19 @@ This chart deploys the Yopass server with an in-pod **Memcached** sidecar for st
  - `extraArgs` / `extraEnv` / `extraEnvFrom` escape hatches for upstream flags this chart doesn't model directly (license key, OIDC, webhooks, audit logging, TLS, `--trusted-proxies`, etc.)
  - Helm test hook to validate connectivity
 
+## Upgrade note (1.1.0 -> 1.1.1 / Yopass 17)
+
+This upgrade moves from Yopass 14.10.0 to 17.0.0. Review custom `extraArgs`, `extraEnv` and `extraEnvFrom` before upgrading:
+
+- OIDC requires verified email by default. Replace `OIDC_ALLOWED_DOMAIN` with `OIDC_ALLOWED_DOMAINS`; the obsolete setting prevents startup.
+- The image now runs the Rust server. Users must sign in again; the bundled CLI is removed. Memcached data remains compatible, but this chart's in-pod cache is lost when the Pod is replaced.
+- Behind HTTPS termination, forward `X-Forwarded-Proto: https` for secure cookies.
+- Custom API clients must handle request `key_version`, changed receipt error responses, and encrypted labels/notes in `POST /request`.
+- `config.disable_features: true` now hides the help page. Set it to `false` to show help. Default themes also change.
+- Memcached remains supported. Upgrade all instances before enabling restricted recipients on shared storage.
+
+See the upstream [v15](https://github.com/jhaals/yopass/releases/tag/15.0.0), [v16](https://github.com/jhaals/yopass/releases/tag/16.0.0), [Rust migration](https://github.com/jhaals/yopass/releases/tag/16.2.0), and [v17](https://github.com/jhaals/yopass/releases/tag/17.0.0) notes.
+
 ## Upgrade note (1.0.2 -> 1.1.0)
 `securityContext` and `podSecurityContext` changed from empty (`{}`) to hardened, non-root defaults (see [Pod annotations & security](#pod-annotations--security)). This is safe for the stock `jhaals/yopass` image with the chart's default in-database (Memcached) storage. If you run a custom/forked image with a different UID or as root, or enable a disk-writing feature such as `--file-store disk` via `extraArgs`, override the relevant key(s), e.g.:
 ```yaml
@@ -72,7 +85,7 @@ securityContext:
 | `config`                      | Frontend/runtime feature flags returned via /config                           |         |
 | `config.disable_upload`       | Disable file upload endpoints and UI (maps to --disable-upload)               | `false` |
 | `config.prefetch_secret`      | Enable prefetch/status check for one-time secrets (maps to --prefetch-secret) | `true`  |
-| `config.disable_features`     | Hide the “features” section on the homepage (maps to --disable-features)      | `true`  |
+| `config.disable_features`     | Hide the help page and its navigation link (maps to --disable-features)      | `true`  |
 | `config.no_language_switcher` | Hide the language switcher in the UI (maps to --no-language-switcher)         | `false` |
 
 ### Metrics

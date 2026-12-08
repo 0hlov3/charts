@@ -35,7 +35,7 @@ config:
   disable_upload: false
   ## @param config.prefetch_secret Enable prefetch/status check for one-time secrets (maps to --prefetch-secret)
   prefetch_secret: true
-  ## @param config.disable_features Hide the “features” section on the homepage (maps to --disable-features)
+  ## @param config.disable_features Hide the help page and its navigation link (maps to --disable-features)
   disable_features: true
   ## @param config.no_language_switcher Hide the language switcher in the UI (maps to --no-language-switcher)
   no_language_switcher: false
