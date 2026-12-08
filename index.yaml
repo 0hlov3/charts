@@ -6287,6 +6287,27 @@ entries:
     version: 0.1.0
   privatebin:
   - apiVersion: v2
+    appVersion: 2.1.1
+    created: "2026-12-08T21:12:43.717415747Z"
+    description: PrivateBin is a minimalist, open source online pastebin where the
+      server has zero knowledge of pasted data.
+    digest: 4c12d88f3d561224916e0e093f0349a5123240f0ac90c7e183d9d3bc235f56bd
+    home: https://github.com/PrivateBin/PrivateBin
+    icon: https://privatebin.info/img/logo.png
+    keywords:
+    - paste
+    - pastebin
+    - self-destroy
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: privatebin
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/privatebin-0.1.18/privatebin-0.1.18.tgz
+    version: 0.1.18
+  - apiVersion: v2
     appVersion: 2.1.0
     created: "2026-10-25T11:22:34.253297033Z"
     description: PrivateBin is a minimalist, open source online pastebin where the
@@ -7758,4 +7779,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-08T21:12:34.319088207Z"
+generated: "2026-12-08T21:12:43.71807668Z"
