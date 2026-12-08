@@ -1,6 +1,10 @@
 # Miniflux
 
 
+## Upgrade to Miniflux 2.3.6
+
+Existing API keys remain valid, but keys are no longer retrievable after creation. Request bodies default to a 15 MiB limit; for larger OPML imports, set `HTTP_SERVER_MAX_BODY_SIZE` through `extraEnv`. API validation and some error responses are stricter. Back up the database before upgrading; this chart enables startup migrations by default. See the [release notes](https://github.com/miniflux/v2/releases/tag/2.3.6).
+
 ## Parameters
 
 ### Global parameters
