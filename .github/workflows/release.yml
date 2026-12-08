@@ -5,6 +5,13 @@ on:
     branches:
       - main
 
+# Every release updates the same gh-pages index. Queue runs so their writes
+# cannot overlap, and retain each chart's individual release run.
+concurrency:
+  group: chart-releases
+  cancel-in-progress: false
+  queue: max
+
 jobs:
   release:
     runs-on: ubuntu-latest
