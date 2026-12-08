@@ -6,6 +6,10 @@ Deploy [Element Web](https://github.com/element-hq/element-web), a Matrix web cl
  - Kubernetes 1.19+
  - Helm 3.8+
 
+## Upgrade to v1.12.36
+
+The `feature_dynamic_room_predecessors` setting is removed. Remove it from custom `config` overrides if present. See the [release notes](https://github.com/element-hq/element-web/releases/tag/v1.12.36).
+
 ## Configuration
 
 `defaultServer.url` and `defaultServer.name` are required and render the `default_server_config` block of Element's `config.json`. The identity server defaults to `https://vector.im` and can be overridden with `defaultServer.identity_url`. Any additional settings in `config` are merged into `config.json`; see the [Element configuration docs](https://github.com/element-hq/element-web/blob/develop/docs/config.md).
