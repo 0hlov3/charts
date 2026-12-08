@@ -4,6 +4,10 @@
 > The Bitnami PostgreSQL sub-chart has been removed and the values schema was restructured.
 > See the migration note below before proceeding.
 
+## Upgrade to Joplin Server 3.7.6
+
+The 3.7.4–3.7.6 security updates tighten account changes, email verification for sharing, and API validation (delta limits must be 1–1000). Check custom integrations and ensure your reverse proxy sets `X-Real-IP`. Back up the database before upgrading. See the [server changelog](https://joplinapp.org/help/about/changelog/server/).
+
 ## Add the Chart
 
 ```shell
