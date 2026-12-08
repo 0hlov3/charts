@@ -2,6 +2,10 @@
 
 Deploy [Cinny](https://github.com/cinnyapp/cinny), a Matrix web client, on Kubernetes.
 
+## Upgrade to Cinny v5
+
+Cinny v5 replaces its Matrix SDK with Neurone. Upstream documents no required deployment migration; test existing sessions, SSO and device verification after upgrading. See the [v5 release notes](https://github.com/cinnyapp/cinny/releases/tag/v5.0.0).
+
 ## Requirements
  - Kubernetes 1.19+ (Ingress v1 is used when available; older gates handled in templates)
  - Helm 3.8+
