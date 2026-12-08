@@ -6818,6 +6818,22 @@ entries:
     version: 0.1.0
   uptime-kuma:
   - apiVersion: v2
+    appVersion: 2.5.13
+    created: "2026-12-08T21:01:31.024376366Z"
+    description: A Helm chart for Kubernetes to Deploy uptime-kuma.
+    digest: 0d5aea60c3311843a57d74442d7fe57080ba3fb6cb075e0919dae46289423953
+    home: https://github.com/louislam/uptime-kuma
+    icon: https://github.com/louislam/uptime-kuma/raw/master/public/icon.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/uptime-kuma-1.0.13/uptime-kuma-1.0.13.tgz
+    version: 1.0.13
+  - apiVersion: v2
     appVersion: 2.5.9
     created: "2026-11-01T01:09:13.034372964Z"
     description: A Helm chart for Kubernetes to Deploy uptime-kuma.
@@ -7682,4 +7698,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-23T21:14:02.682816904Z"
+generated: "2026-12-08T21:01:31.0249664Z"
