@@ -3536,6 +3536,23 @@ entries:
     version: 0.3.7
   joplin-server:
   - apiVersion: v2
+    appVersion: 3.7.6
+    created: "2026-12-08T21:12:26.008093058Z"
+    description: This server allows you to sync any Joplin client
+    digest: 2a7d02294fd739cdc4bca4e4f498f6223d257e6d4f70ab8f23be3622e6b77e65
+    home: https://github.com/laurent22/joplin
+    icon: https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/LinuxIcons/256x256.png
+    kubeVersion: '>=1.23.0-0'
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: joplin-server
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/joplin-server-1.0.5/joplin-server-1.0.5.tgz
+    version: 1.0.5
+  - apiVersion: v2
     appVersion: 3.7.3
     created: "2026-10-25T11:18:41.468304714Z"
     description: This server allows you to sync any Joplin client
@@ -7714,4 +7731,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-08T21:12:18.985548063Z"
+generated: "2026-12-08T21:12:26.0086833Z"
