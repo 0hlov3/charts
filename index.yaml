@@ -4670,6 +4670,37 @@ entries:
     version: 0.1.0
   matrix-synapse:
   - apiVersion: v2
+    appVersion: v1.166.0
+    created: "2026-12-08T21:16:18.336503401Z"
+    dependencies:
+    - condition: dragonfly.enabled
+      name: dragonfly
+      repository: oci://ghcr.io/dragonflydb/dragonfly/helm
+      version: v1.27.1
+    description: A Helm chart for deploying Matrix Synapse on Kubernetes
+    digest: ec30f7492e560a4c7b00c3029abaf607e0057cf6a2aefc64ddc456d76614644f
+    home: https://github.com/element-hq/synapse
+    icon: https://avatars.githubusercontent.com/u/13446337?s=48&v=4
+    keywords:
+    - matrix
+    - synapse
+    - chat
+    - helm
+    - kubernetes
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: matrix-synapse
+    sources:
+    - https://github.com/element-hq/synapse
+    - https://matrix.org
+    - https://www.dragonflydb.io
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/matrix-synapse-1.0.43/matrix-synapse-1.0.43.tgz
+    version: 1.0.43
+  - apiVersion: v2
     appVersion: v1.165.0
     created: "2026-11-23T20:59:41.045579791Z"
     dependencies:
@@ -6015,6 +6046,33 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/matrix-synapse-0.1.1/matrix-synapse-0.1.1.tgz
     version: 0.1.1
   miniflux:
+  - annotations:
+      artifacthub.io/links: |-
+        - name: App Source
+          url: https://github.com/miniflux/v2
+        - name: Chart Source
+          url: https://github.com/0hlov3/charts/tree/main/charts/miniflux
+    apiVersion: v2
+    appVersion: 2.3.6
+    created: "2026-12-08T21:16:18.598606359Z"
+    description: Miniflux is a minimalist and opinionated feed reader.
+    digest: 18f167e8365adbc26e61eb8605d99bf200caec202b490fb544303331a1ddac6f
+    home: https://github.com/miniflux/v2
+    icon: https://avatars.githubusercontent.com/u/10584991?s=48&v=4
+    keywords:
+    - miniflux
+    - rss
+    - news
+    - feed
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: miniflux
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/miniflux-0.2.1/miniflux-0.2.1.tgz
+    version: 0.2.1
   - annotations:
       artifacthub.io/links: |-
         - name: App Source
@@ -7795,4 +7853,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-08T21:15:05.814381447Z"
+generated: "2026-12-08T21:16:18.59907519Z"
