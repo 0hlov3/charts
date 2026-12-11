@@ -2320,6 +2320,27 @@ entries:
     version: 0.1.0
   gotosocial:
   - apiVersion: v2
+    appVersion: 0.22.6
+    created: "2026-12-11T22:48:24.072333897Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: ~11.9.13
+    description: A Helm chart for Kubernetes to Deploy GoToSocial
+    digest: 8b131f8521abc6ff3fc40d92c21170c59424d6a9ce228e13356cb194d1933fdf
+    home: https://codeberg.org/superseriousbusiness/gotosocial
+    icon: https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: gotosocial
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/gotosocial-2.1.6/gotosocial-2.1.6.tgz
+    version: 2.1.6
+  - apiVersion: v2
     appVersion: 0.22.3
     created: "2026-10-25T19:31:37.589849653Z"
     dependencies:
@@ -6367,6 +6388,27 @@ entries:
   privatebin:
   - apiVersion: v2
     appVersion: 2.1.1
+    created: "2026-12-11T22:48:24.323896106Z"
+    description: PrivateBin is a minimalist, open source online pastebin where the
+      server has zero knowledge of pasted data.
+    digest: f39b1b31a3769913dde3b1da379c22b1eac959e1f1844085dba907c48d903122
+    home: https://github.com/PrivateBin/PrivateBin
+    icon: https://privatebin.info/img/logo.png
+    keywords:
+    - paste
+    - pastebin
+    - self-destroy
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: privatebin
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/privatebin-0.2.0/privatebin-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: 2.1.1
     created: "2026-12-08T21:12:43.717415747Z"
     description: PrivateBin is a minimalist, open source online pastebin where the
       server has zero knowledge of pasted data.
@@ -7874,4 +7916,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-08T21:18:02.313480531Z"
+generated: "2026-12-11T22:48:24.324787931Z"
