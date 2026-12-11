@@ -1,119 +1,98 @@
-# GoToSocial HELM Chart
+# GoToSocial Helm chart
 
-This Helm chart deploys GoToSocial, a lightweight and privacy-focused social network server. It provides customization options for persistence, database configuration, and scaling.
+This chart deploys one GoToSocial instance. It uses SQLite by default and creates
+an internal `ClusterIP` Service. Set `gotosocial.config.host` to the public
+hostname before installation. The chart uses GoToSocial 0.22.6 unless you set
+`image.tag`.
 
-## ⚠️ Important Warning
+## Install
 
-If PostgreSQL or external database is not enabled, SQLite is used by default. In this scenario, it is critical to back up your instance key before recreating the pod, as the instance key is tied to the database. Failure to do so may result in data loss and federation issues.
+Add the chart repository and install a persistent SQLite instance:
 
-## Upgrade to chart 2.1.5 — GoToSocial 0.22.3
-
-Updates GoToSocial from 0.22.2 to 0.22.3, fixing remote-account impersonation
-and updating the Go runtime's certificate trust handling. Upstream reports no
-configuration changes or database migrations from 0.22.x. Back up the database
-before upgrading. Upgrades from versions before 0.22.0 must follow the
-[0.22.0 migration instructions](https://codeberg.org/superseriousbusiness/gotosocial/releases/tag/v0.22.0).
-Do not downgrade a main/snapshot installation to this release.
-
-See the [0.22.3 release notes](https://codeberg.org/superseriousbusiness/gotosocial/releases/tag/v0.22.3).
-
-## Breaking Changes
-
-### v2.0.0 — Probe behavior changed (GoToSocial 0.21.0)
-
-> **Before upgrading to chart version 1.4.0, disable all health probes.**
-
-GoToSocial 0.21.0 may run long-running database migrations on first boot. If
-Kubernetes probes are active during the upgrade, the pod can be killed before
-migrations finish, leaving the database in an inconsistent state.
-
-**Step 1 — Upgrade with probes disabled:**
-
-```shell
-helm upgrade gotosocial schoenwald/gotosocial \
-  --set startupProbe.enabled=false \
-  --set livenessProbe.enabled=false \
-  --set readinessProbe.enabled=false
-```
-
-**Step 2 — Wait until the pod is `Running` and migrations are complete**, then
-re-enable the probes:
-
-```shell
-helm upgrade gotosocial schoenwald/gotosocial \
-  --set startupProbe.enabled=true \
-  --set livenessProbe.enabled=true \
-  --set readinessProbe.enabled=true
-```
-
-The `enabled` flag on each probe is new in this chart version. All three probes
-default to `enabled: true`. If you manage probes via a custom `values.yaml`,
-add the `enabled` key to each probe block.
-
----
-
-## Deployment Steps
-### Create Namespace
-```shell
-kubectl create ns gts-test
-```
-### Create a PostgreSQL-Secret
-```shell
-kubectl create secret generic gts-postgresql-secret \
-  --from-literal="password=$(openssl rand -hex 32)" \
-  --from-literal="postgres-password=$(openssl rand -hex 32)" \
-  -n gts-test
-```
-### Deploy Helm Chart
-```shell
+```sh
 helm repo add schoenwald https://charts.schoenwald.aero
 helm repo update schoenwald
 helm upgrade --install gotosocial schoenwald/gotosocial \
   --namespace gotosocial --create-namespace \
-  --set gotosocial.config.host='domain.tld' \
-  --set gotosocial.config.accountDomain='domain.tld'
-```
-## Create First User
-```shell
-kubectl exec -ti $CONTAINER_ID -- /gotosocial/gotosocial --config-path /config/config.yaml admin account create --username $USERNAME --email $USER_EMAIL --password $USER_PASS
+  --set gotosocial.config.host=social.example.org \
+  --set gotosocial.persistence.enabled=true
 ```
 
-```shell
-kubectl exec -ti $CONTAINER_ID -- /gotosocial/gotosocial --config-path /config/config.yaml admin account confirm --username $USERNAME
+Replace `social.example.org` with the hostname that users and remote servers will
+reach. GoToSocial's host must remain stable after the instance starts. The chart
+stores the SQLite database and local media under `/gotosocial/storage`; enabling
+persistence mounts a PVC there. Without persistence, pod replacement loses the
+SQLite database and local media, including the instance's federation identity.
+Back up the database and storage before upgrades or recovery work.
+
+The Service is internal by default. To expose the instance through an existing
+Ingress controller, set `ingress.enabled=true`, configure `ingress.hosts` and
+`ingress.tls`, and point the host at the Service. The Ingress host and
+`gotosocial.config.host` must match. Terminate TLS at the ingress when using the
+default `gotosocial.config.protocol=https`.
+
+For PostgreSQL, set `externalPostgresql.enabled=true` and provide connection
+settings. The bundled PostgreSQL dependency is deprecated and disabled by
+default. If you enable it, create the Secret named by
+`postgresql.auth.existingSecret` with `password` and `postgres-password` keys
+before installing. Keep database credentials in a Kubernetes Secret. Avoid
+passing them through `--set` or committing them to a values file.
+
+## Create the first account
+
+Use the running deployment to create, confirm, and promote an account. Supply
+your own username, email address, and password in place of the placeholders:
+
+```sh
+kubectl --namespace gotosocial exec deployment/gotosocial -- \
+  /gotosocial/gotosocial --config-path /config/config.yaml \
+  admin account create --username USERNAME --email USER@example.org --password PASSWORD
+kubectl --namespace gotosocial exec deployment/gotosocial -- \
+  /gotosocial/gotosocial --config-path /config/config.yaml \
+  admin account confirm --username USERNAME
+kubectl --namespace gotosocial exec deployment/gotosocial -- \
+  /gotosocial/gotosocial --config-path /config/config.yaml \
+  admin account promote --username USERNAME
 ```
 
-```shell
-kubectl exec -ti $CONTAINER_ID -- /gotosocial/gotosocial --config-path /config/config.yaml admin account promote --username $USERNAME
+## Upgrade to chart 2.1.6
+
+Chart 2.1.6 changes the default GoToSocial image from 0.22.3 to 0.22.6. This
+release removes advertised support for OAuth code challenges and fixes an issue
+where one remote account could update another remote account's status. Upstream
+reports no configuration changes or database migrations when upgrading from
+0.22.x. Back up the database before upgrading. If upgrading from a version before
+0.22.0, follow the [0.22.0 migration instructions](https://codeberg.org/superseriousbusiness/gotosocial/releases/tag/v0.22.0)
+with 0.22.6 as the target version. Do not downgrade a main or snapshot
+installation to this release. See the [0.22.6 release notes](https://codeberg.org/superseriousbusiness/gotosocial/releases/tag/v0.22.6).
+
+For upgrades with database migrations, allow the startup probe enough time for
+migrations to finish. The default probe allows about 15 minutes after its initial
+30-second delay. If a migration may take longer, increase
+`startupProbe.failureThreshold` or disable probes for the upgrade. Do not
+interrupt a running migration. Check the pod logs and wait for the instance to
+be ready before restoring normal probe settings.
+
+## Operations and limitations
+
+The chart probes `/livez` for startup and liveness and `/readyz` for readiness.
+Check the deployment after an upgrade:
+
+```sh
+kubectl --namespace gotosocial rollout status deployment/gotosocial
+kubectl --namespace gotosocial logs deployment/gotosocial
 ```
 
-## Known Limitations
-### Rate Limiting
+The chart creates a single PVC when persistence is enabled. Its default
+`ReadWriteOnce` access mode and SQLite database are intended for one pod. Keep
+`replicaCount=1` with these defaults. Before running multiple pods, verify that
+your database and storage support concurrent access.
 
-If your GoToSocial instance frequently exceeds rate limits, it may be due to NAT or load balancers that do not preserve client IPs. In such cases, all incoming requests are seen as originating from the same IP, causing rate limiting issues. For detailed information, refer to the [official documentation](https://docs.gotosocial.org/en/latest/api/ratelimiting/).
-
-#### Solution
-
-1. **Preserve Source IPs (Kubernetes):**  
-   When using a `LoadBalancer` or `NodePort` service type, set `externalTrafficPolicy` to `Local` in your Service specification to preserve client IPs:
-
-   ```yaml
-   apiVersion: v1
-   kind: Service
-   metadata:
-     name: gotosocial
-   spec:
-     type: LoadBalancer
-     externalTrafficPolicy: Local
-   ```
-
-2. Disable Rate Limiting (if IP preservation is not possible):
-   If client IPs cannot be preserved due to NAT, disable rate limiting by adding the following to your Helm values:
-
-   ```yaml
-   gotosocial:
-     extraConfig:
-       advanced-rate-limit-requests: 0
-   ```
+If requests pass through a proxy or load balancer that does not preserve client
+IP addresses, GoToSocial may apply rate limits to multiple users as if they were
+one client. Configure `gotosocial.config.trustedProxies` for the proxies you trust
+and ensure the ingress forwards the original client address. See the
+[GoToSocial rate limiting documentation](https://docs.gotosocial.org/en/latest/api/ratelimiting/).
 
 ## Parameters
 

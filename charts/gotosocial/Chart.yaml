@@ -6,9 +6,9 @@ home: https://codeberg.org/superseriousbusiness/gotosocial
 
 type: application
 # Chart Version
-version: "2.1.5"
+version: "2.1.6"
 # gotosocial version
-appVersion: "0.22.3"
+appVersion: "0.22.6"
 
 maintainers:
   - name: 0hlov3
