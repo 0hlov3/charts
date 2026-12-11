@@ -22,12 +22,14 @@ config:
   # The following values are used to configure the privatebin container
   ## @param config.name (optional) set a project name to be displayed on the website
   name: "PrivateBin"
-  ## @param config.basepath The full URL, with the domain name and directories that point to the PrivateBin files, including an ending slash (/). This URL is essential to allow Opengraph images to be displayed on social networks.
-  basepath: "https://privatebin.example.com/"
+  ## @param config.basepath (optional) Full public URL of the instance, including the trailing slash (e.g. https://privatebin.example.com/). Needed for OpenGraph images and YOURLS shortening. Empty leaves it unset
+  basepath: ""
   ## @param config.discussion enable or disable the discussion feature, defaults to true
   discussion: true
   ## @param config.opendiscussion preselect the discussion feature, defaults to false
   opendiscussion: false
+  ## @param config.discussionrequireauthenticatedids Only accept comments that authenticate the IDs of their document and parent comment. Older comments without these IDs are then rejected
+  discussionrequireauthenticatedids: false
   ## @param config.password enable or disable the password feature, defaults to true
   password: true
   ## @param config.fileupload enable or disable the file upload feature, defaults to false
@@ -36,23 +38,26 @@ config:
   burnafterreadingselected: false
   ## @param config.defaultformatter which display mode to preselect by default, defaults to "plaintext"
   defaultformatter: plaintext
-  ## @param config.syntaxhighlightingtheme (optional) set a syntax highlighting theme, as found in css/prettify/
+  ## @param config.syntaxhighlightingtheme (optional) syntax highlighting theme, as found in css/prettify/. Empty uses the default theme
   syntaxhighlightingtheme: sons-of-obsidian
-  ## @param config.sizelimit size limit per paste or comment in bytes, defaults to 10 Mebibytes
+  ## @param config.sizelimit size limit per paste or comment in bytes (10000000 = 10 MB)
   sizelimit: 10000000
-  ## @param config.template template to include, default is "bootstrap" (tpl/bootstrap.php), also available are "page" (tpl/page.php), the classic ZeroBin style and several bootstrap variants: "bootstrap-dark", "bootstrap-compact", "bootstrap-page", which can be combined with "-dark" and "-compact" for "bootstrap-dark-page" and finally "bootstrap-compact-page" - previews at: https://privatebin.info/screenshots.html
+  ## @param config.template template to include, the chart default is "bootstrap5"; also available are "bootstrap" (tpl/bootstrap.php), "page" (tpl/page.php), the classic ZeroBin style and several bootstrap variants: "bootstrap-dark", "bootstrap-compact", "bootstrap-page", which can be combined with "-dark" and "-compact" for "bootstrap-dark-page" and finally "bootstrap-compact-page" - previews at: https://privatebin.info/screenshots.html
   template: bootstrap5
   ## @param config.languageselection by default PrivateBin will guess the visitors language based on the browsers settings. Optionally you can enable the language selection menu, which uses a session cookie to store the choice until the browser is closed.
   languageselection: false
   # languagedefault: en
   # urlshortener: "https://shortener.example.com/api?link="
-  # qrcode: true
-  # email: true
   # icon: none
   # cspheader: "default-src 'none'; base-uri 'self'; form-action 'none'; manifest-src 'self'; connect-src * blob:; script-src 'self'     'unsafe-eval'; style-src 'self'; font-src 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; media-src blob:; object-src     blob:; sandbox allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads"
   # zerobincompatibility: false
-  # httpwarning: true
   # compression: "zlib"
+  ## @param config.qrcode Let users create a QR code for the paste URL
+  qrcode: true
+  ## @param config.email Let users share the paste URL by email
+  email: true
+  ## @param config.httpwarning Warn when the site is served over plain HTTP. It is strongly discouraged to disable this
+  httpwarning: true
   expire:
     ## @param config.expire.default expire value that is selected per default
     default: "1week"
@@ -66,11 +71,13 @@ config:
   traffic:
     ## @param config.traffic.limit time limit between calls from the same IP address in seconds Set this to 0 to disable rate limiting.
     limit: 10
-    ## @param config.traffic.exempted (optional) Set IPs addresses (v4 or v6) or subnets (CIDR) which are exempted from the rate-limit. Invalid IPs will be ignored. If multiple values are to  be exempted, the list needs to be comma separated. Leave unset to disable 
-    exempted: "172,10.10.10/24"
+    ## @param config.traffic.exempted (optional) Comma-separated IP addresses (v4 or v6) or subnets (CIDR) exempted from the rate limit, e.g. "10.0.0.0/8,192.168.0.0/16". Invalid IPs are ignored. Empty disables exemptions
+    exempted: ""
+    ## @param config.traffic.header (optional) HTTP header with the visitor's IP address when running behind a reverse proxy or Ingress, without the HTTP_ prefix (e.g. X_FORWARDED_FOR). Empty: the rate limit uses the connecting IP, which behind an Ingress is the controller for every visitor
+    header: ""
 
 persistence:
-  ## @param persistence.enabled Enable persistence using a PersistentVolumeClaim
+  ## @param persistence.enabled Store pastes (/srv/data) in a PersistentVolumeClaim (ReadWriteOnce, so one replica only). When false, an emptyDir is used and all pastes are lost when the pod restarts
   enabled: false
   ## @param persistence.capacity Persistent Volume Size
   capacity: 1Gi
@@ -101,7 +108,7 @@ serviceAccount:
 podAnnotations: {}
 
 podSecurityContext:
-  ## @param podSecurityContext.fsGroup Security Context fsGroup
+  ## @param podSecurityContext.fsGroup Group that owns the data volume (82 = www-data in the image). Keep it set when overriding podSecurityContext, or /srv/data is not writable
   fsGroup: 82
 
 securityContext:

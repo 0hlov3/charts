@@ -6,7 +6,7 @@
   "$defs": {
     "iniString": {
       "type": "string",
-      "pattern": "^[^\"\\n]*$",
+      "pattern": "^[^\"\\r\\n]*$",
       "description": "Rendered inside double quotes in conf.php, so it must not contain \" or line breaks."
     },
     "resourceList": {
@@ -34,7 +34,7 @@
   },
   "properties": {
     "global": { "type": "object", "description": "Global values shared with parent and sibling charts." },
-    "replicaCount": { "type": "integer", "minimum": 0, "description": "Number of PrivateBin replicas. More than 1 needs shared storage (ReadWriteMany)." },
+    "replicaCount": { "type": "integer", "minimum": 0, "description": "Number of PrivateBin replicas. Keep at 1 with persistence enabled: the PVC is ReadWriteOnce, so other pods cannot share it." },
     "image": {
       "type": "object",
       "additionalProperties": false,
@@ -54,11 +54,12 @@
         "name": { "$ref": "#/$defs/iniString", "description": "Project name displayed on the website." },
         "basepath": {
           "type": "string",
-          "pattern": "^https?://[^\"\\s]+/$",
-          "description": "Full public URL of the instance, including the trailing slash (e.g. https://privatebin.example.com/)."
+          "pattern": "^(https?://[^\"\\s]+/)?$",
+          "description": "Full public URL of the instance, including the trailing slash (e.g. https://privatebin.example.com/). Empty leaves it unset."
         },
         "discussion": { "type": "boolean", "description": "Enable the discussion feature." },
         "opendiscussion": { "type": "boolean", "description": "Preselect the discussion feature." },
+        "discussionrequireauthenticatedids": { "type": "boolean", "description": "Only accept comments that authenticate their document and parent comment IDs (PrivateBin 2.1.1+)." },
         "password": { "type": "boolean", "description": "Enable the password feature." },
         "fileupload": { "type": "boolean", "description": "Enable file uploads." },
         "burnafterreadingselected": { "type": "boolean", "description": "Preselect burn-after-reading." },
@@ -78,7 +79,7 @@
         "icon": { "type": "string", "enum": ["none", "identicon", "jdenticon", "vizhash"], "description": "Comment author icon type." },
         "cspheader": { "$ref": "#/$defs/iniString", "description": "Content-Security-Policy header." },
         "zerobincompatibility": { "type": "boolean", "description": "Rendered commented out by the chart; has no effect." },
-        "httpwarning": { "type": "boolean", "description": "Warn when served over plain HTTP. Only rendered when true." },
+        "httpwarning": { "type": "boolean", "description": "Warn when the site is served over plain HTTP. PrivateBin defaults to true." },
         "compression": { "type": "string", "enum": ["none", "zlib"], "description": "Compression for new pastes and comments." },
         "expire": {
           "type": "object",
@@ -106,7 +107,8 @@
           "additionalProperties": false,
           "properties": {
             "limit": { "type": "integer", "minimum": 0, "description": "Seconds between calls from the same IP. 0 disables rate limiting." },
-            "exempted": { "$ref": "#/$defs/iniString", "description": "Comma-separated IPs or CIDR subnets exempted from the rate limit. Empty disables exemptions." }
+            "exempted": { "$ref": "#/$defs/iniString", "description": "Comma-separated IPs or CIDR subnets exempted from the rate limit. Empty disables exemptions." },
+            "header": { "type": "string", "pattern": "^([A-Z0-9_]+)?$", "description": "HTTP header with the visitor IP behind a reverse proxy, in PHP server-variable form without HTTP_ (e.g. X_FORWARDED_FOR). Empty uses the connecting IP." }
           }
         }
       }

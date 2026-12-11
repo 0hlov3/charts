@@ -21,6 +21,11 @@ data:
     discussion = {{ .Values.config.discussion }}
     ; preselect the discussion feature, defaults to false
     opendiscussion = {{ .Values.config.opendiscussion  }}
+    ; (optional) only accept comments that authenticate the IDs of their document
+    ; and parent comment; older comments without these IDs are then rejected
+    {{- if hasKey .Values.config "discussionrequireauthenticatedids" }}
+    discussionrequireauthenticatedids = {{ .Values.config.discussionrequireauthenticatedids }}
+    {{- end }}
     ; enable or disable the password feature, defaults to true
     password = {{ .Values.config.password }}
     ; enable or disable the file upload feature, defaults to false
@@ -31,10 +36,12 @@ data:
     ; make sure the value exists in [formatter_options]
     defaultformatter = "{{ .Values.config.defaultformatter }}"
     ; (optional) set a syntax highlighting theme, as found in css/prettify/
-    ; syntaxhighlightingtheme = "{{ .Values.config.syntaxhighlightingtheme }}"
+    {{- if .Values.config.syntaxhighlightingtheme }}
+    syntaxhighlightingtheme = "{{ .Values.config.syntaxhighlightingtheme }}"
+    {{- end }}
     ; size limit per paste or comment in bytes, defaults to 10 Mebibytes
-    sizelimit = {{ .Values.config.sizelimit }}
-    ; template to include, default is "bootstrap" (tpl/bootstrap.php)
+    sizelimit = {{ .Values.config.sizelimit | int64 }}
+    ; template to include
     template = "{{ .Values.config.template }}"
     ; (optional) info text to display
     ; use single, instead of double quotes for HTML attributes
@@ -58,12 +65,12 @@ data:
     {{- end }}
     ; (optional) Let users create a QR code for sharing the paste URL with one click.
     ; It works both when a new paste is created and when you view a paste.
-    {{- if .Values.config.qrcode }}
+    {{- if hasKey .Values.config "qrcode" }}
     qrcode = {{ .Values.config.qrcode }}
     {{- end }}
     ; (optional) Let users send an email sharing the paste URL with one click.
     ; It works both when a new paste is created and when you view a paste.
-    {{- if .Values.config.email }}
+    {{- if hasKey .Values.config "email" }}
     email = {{ .Values.config.email }}
     {{- end }}
     ; (optional) IP based icons are a weak mechanism to detect if a comment was from
@@ -105,7 +112,7 @@ data:
     ; Secure transport methods like Tor and I2P domains are automatically whitelisted.
     ; It is **strongly discouraged** to disable this.
     ; See https://github.com/PrivateBin/PrivateBin/wiki/FAQ#why-does-it-show-me-an-error-about-an-insecure-connection for more     information.
-    {{- if .Values.config.httpwarning }}
+    {{- if hasKey .Values.config "httpwarning" }}
     httpwarning = {{ .Values.config.httpwarning }}
     {{- end }}
     ; Pick compression algorithm or disable it. Only applies to pastes/comments
@@ -138,7 +145,7 @@ data:
     [traffic]
     ; time limit between calls from the same IP address in seconds
     ; Set this to 0 to disable rate limiting.
-    limit = {{ .Values.config.traffic.limit }}
+    limit = {{ .Values.config.traffic.limit | int64 }}
     ; (optional) Set IPs addresses (v4 or v6) or subnets (CIDR) which are exempted
     ; from the rate-limit. Invalid IPs will be ignored. If multiple values are to
     ; be exempted, the list needs to be comma separated. Leave unset to disable
@@ -153,7 +160,9 @@ data:
     ; creators = "1.2.3.4,10.10.10/24"
     ; (optional) if your website runs behind a reverse proxy or load balancer,
     ; set the HTTP header containing the visitors IP address, i.e. X_FORWARDED_FOR
-    ; header = "X_FORWARDED_FOR"
+    {{- if .Values.config.traffic.header }}
+    header = "{{ .Values.config.traffic.header }}"
+    {{- end }}
     [purge]
     ; minimum time limit between two purgings of expired pastes, it is only
     ; triggered when pastes are created

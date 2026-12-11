@@ -1,4 +1,7 @@
 {{- $fullName := include "privatebin.fullname" . -}}
+{{- if and (gt (int .Values.replicaCount) 1) (not .Values.persistence.enabled) }}
+{{- fail "replicaCount > 1 needs persistence: without it every pod keeps its own pastes in an emptyDir." }}
+{{- end }}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -8,15 +11,21 @@ metadata:
     {{- include "privatebin.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  {{- if .Values.persistence.enabled }}
+  # The ReadWriteOnce PVC cannot be attached to a new pod on another node while the old one runs.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "privatebin.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.podAnnotations }}
       annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+        {{- end }}
       labels:
         {{- include "privatebin.selectorLabels" . | nindent 8 }}
     spec:
@@ -47,20 +56,43 @@ spec:
               port: http
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if .Values.persistence.enabled }}
           volumeMounts:
+            {{- if .Values.config }}
+            - mountPath: /srv/cfg/conf.php
+              name: privatebin-config
+              subPath: conf.php
+              readOnly: true
+            {{- end }}
             - mountPath: /srv/data
               name: privatebin-data
-              readOnly: False
-          {{- end }}
-      {{- if .Values.persistence.enabled }}
+              readOnly: false
+            # Writable paths the image declares as volumes (needed with readOnlyRootFilesystem)
+            - mountPath: /run
+              name: run
+            - mountPath: /tmp
+              name: tmp
+            - mountPath: /var/lib/nginx/tmp
+              name: nginx-tmp
       volumes:
+        {{- if .Values.config }}
+        - name: privatebin-config
+          configMap:
+            name: {{ $fullName }}
+        {{- end }}
         - name: privatebin-data
+          {{- if .Values.persistence.enabled }}
           persistentVolumeClaim:
             claimName: {{ $fullName }}
-      {{- end }}
-      securityContext:
-        fsGroup: 65534
+          {{- else }}
+          # Pastes are lost when the pod restarts; enable persistence to keep them.
+          emptyDir: {}
+          {{- end }}
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+        - name: nginx-tmp
+          emptyDir: {}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
