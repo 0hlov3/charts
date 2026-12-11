@@ -9,18 +9,37 @@ Deploy [Linkwarden](https://github.com/linkwarden/linkwarden), a self-hosted col
 
 ## Installation
 
-```shell
-helm repo add schoenwald https://charts.schoenwald.aero
-helm install linkwarden schoenwald/linkwarden \
-  --set env.nextauth.url=https://linkwarden.example.com/api/v1/auth \
-  --set env.nextauth.secret="$(openssl rand -base64 32)" \
-  --set externalPostgresql.host=postgresql.example.svc.cluster.local \
-  --set externalPostgresql.username=linkwarden \
-  --set externalPostgresql.password=<password> \
-  --set persistence.enabled=true
+Create Kubernetes Secrets for the NextAuth key and PostgreSQL credentials in
+the target namespace, then put the following in `values.yaml`. The database
+Secret needs `username` and `password` keys. The password must be URL-safe:
+the chart inserts it into `DATABASE_URL` without encoding it.
+Configure an Ingress or another route for `linkwarden.example.com` before using
+that address as `env.nextauth.url`.
+
+```yaml
+env:
+  nextauth:
+    url: https://linkwarden.example.com/api/v1/auth
+    existingSecret:
+      name: linkwarden-nextauth
+      key: secret
+externalPostgresql:
+  host: postgresql.example.svc.cluster.local
+  database: linkwarden
+  existingSecret:
+    name: linkwarden-postgres
+    keys:
+      username: username
+      password: password
+persistence:
+  enabled: true
 ```
 
-For production, keep the secrets in existing Kubernetes Secrets (`env.nextauth.existingSecret` and `externalPostgresql.existingSecret`) instead of passing them as values.
+```shell
+helm repo add schoenwald https://charts.schoenwald.aero
+helm upgrade --install linkwarden schoenwald/linkwarden \
+  --namespace linkwarden --create-namespace -f values.yaml
+```
 
 ## Parameters
 

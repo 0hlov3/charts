@@ -6,10 +6,15 @@ Helm chart for Koffan.
 
 - SQLite does not support safe horizontal scaling. Keep `replicaCount: 1` in production.
 - Default behavior: `persistence.enabled: true` and `persistence.useEmptyDir: false`, so a PVC is created.
-- For dev/testing without persistence, set `persistence.enabled: false` and
-  `persistence.useEmptyDir: false` to run with the container filesystem.
+- For disposable dev/testing data, set `persistence.enabled: false` and
+  `persistence.useEmptyDir: true`. The default read-only root filesystem needs
+  the writable `/data` mount for the SQLite database. Data in `emptyDir` is lost
+  when the pod is replaced.
 
 ## Minimal values
+
+Create a Secret named `koffan-secret` with an `app-password` key in the release
+namespace before using these values.
 
 ```yaml
 auth:

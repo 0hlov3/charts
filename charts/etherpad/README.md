@@ -2,20 +2,21 @@
 
 This chart deploys the official Etherpad Docker image.
 
-## Upgrading from chart 0.3.0 / Etherpad 2.7.2 to chart 0.4.1 / Etherpad 3.3.6
+## Upgrade from Etherpad 2.x
 
-This chart targets `etherpad/etherpad:3.3.6`. Etherpad 3.3.4 through 3.3.6 are
-security and bug-fix releases with no changes to the Docker image's
-`settings.json.docker` template (env vars, ports, volumes, and the container
-user are unchanged from 3.3.3), so if you are already on a 3.3.3-based chart
-install, no configuration changes are required. Notably:
+Chart 0.4.3 uses `etherpad/etherpad:3.3.22` by default. Back up the database
+before upgrading. The notes below cover changes introduced when moving from
+chart 0.3.0 (Etherpad 2.7.2) to the 0.4.x series. Review the upstream release
+notes for changes between your current Etherpad version and 3.3.22.
+
+Earlier 3.3.x fixes included:
 
 - 3.3.4 fixes a stored XSS in the `createDiffHTML` API output (GHSA-6vx2-3gwr-958v).
 - 3.3.6 fixes an OIDC login bypass for accounts configured without a password
   (GHSA-62cj-9j72-mfrh).
 
 If you are upgrading from chart `0.3.0` (Etherpad `2.7.2`), the following
-behavior changes apply even if you do not touch your `values.yaml`:
+chart changes apply even if you do not touch your `values.yaml`:
 
 ### Security contexts are now hardened by default
 
@@ -131,7 +132,7 @@ documents in `settings.json.docker`. Set `etherpad.logging.ipLogging` directly
 - Etherpad settings are supplied through environment variables consumed by the upstream `settings.json.docker` template.
 - `showSettingsInAdminPage` renders as `SHOW_SETTINGS_IN_ADMIN_PAGE`.
 - `etherpad.logging.disableIPLogging` is preserved for chart compatibility and rendered as the newer `IP_LOGGING` variable unless `etherpad.logging.ipLogging` is explicitly set.
-- `etherpad.advanced.tidyHTML` is kept as a deprecated values key for compatibility but is not rendered because Etherpad 3.3.x no longer exposes `TIDY_HTML` in `settings.json.docker`. It has no effect with Etherpad 3.3.6.
+- `etherpad.advanced.tidyHTML` is kept as a deprecated values key for compatibility but is not rendered by the chart. It has no effect with the chart defaults.
 - Probes use Etherpad's `/health` endpoint. Startup probing is intentionally tolerant to allow database connection and startup work to finish.
 
 ### PostgreSQL configuration
@@ -155,7 +156,7 @@ Verified/supported:
 
 Deprecated/unsupported:
 
-- `externalPostgresql.useConnectionString` — **do not enable this.** It was intended to render a PostgreSQL connection string via Etherpad's `DB_URL` variable, but `DB_URL` is not consumed by Etherpad 3.3.6's PostgreSQL driver (`ueberdb2` 6.1.16 passes `dbSettings` straight into `pg.Pool`, which only recognizes a `connectionString` key, not `url`). There is no supported way to configure PostgreSQL via a connection string through the stock Etherpad Docker image's environment-variable interface — only the discrete `DB_*` variables are honored. To prevent silently deploying a broken database configuration, the chart fails to render (`helm template`/`helm install`/`helm upgrade` all abort with an explicit error) if `externalPostgresql.useConnectionString: true` is set. The value is kept in `values.yaml` for backward compatibility with existing overrides, but it must be `false` (the default); use the discrete fields above instead.
+- `externalPostgresql.useConnectionString` — **do not enable this.** The chart fails to render when this value is `true`. It is kept in `values.yaml` for compatibility with existing overrides. Use the supported discrete `externalPostgresql.*` fields above.
 
 #### Example: external PostgreSQL with an existing Secret
 

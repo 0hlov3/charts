@@ -1,5 +1,31 @@
 # Miniflux
 
+This chart deploys one Miniflux instance with an internal Service. It requires
+an external PostgreSQL database.
+
+## Install
+
+Create these Secrets in the target namespace before installing:
+
+- `miniflux-db-creds` with a `database_url` key containing the PostgreSQL URL.
+- `miniflux-admin-creds` with `username` and `password` keys for the initial
+  admin account. Set `env.CREATE_ADMIN: "0"` if the account already exists.
+
+Set `env.BASE_URL` to the public address in `values.yaml`, then install:
+
+```shell
+helm repo add schoenwald https://charts.schoenwald.aero
+helm upgrade --install miniflux schoenwald/miniflux \
+  --namespace miniflux --create-namespace -f values.yaml
+```
+
+The chart runs database migrations on startup by default. Back up PostgreSQL
+before upgrading, then check the deployment and logs:
+
+```shell
+kubectl --namespace miniflux rollout status deployment/miniflux
+kubectl --namespace miniflux logs deployment/miniflux
+```
 
 ## Upgrade to Miniflux 2.3.6
 

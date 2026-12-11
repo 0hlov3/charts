@@ -4,9 +4,30 @@ A Helm chart for deploying [Awesome-Technologies/synapse-admin](https://github.c
 
 ## Prerequisites
 
- - Kubernetes 1.19+ (recommended)
- - Helm 3.8+
- - (Optional) An Ingress controller if you enable ingress.enabled
+- Kubernetes 1.19+ (recommended)
+- Helm 3.8+
+- An Ingress controller if you enable `ingress.enabled`
+
+## Install
+
+The Service is internal by default. Install the chart, then configure an
+Ingress if the UI should be public:
+
+```shell
+helm repo add schoenwald https://charts.schoenwald.aero
+helm upgrade --install synapse-admin schoenwald/synapse-admin \
+  --namespace synapse-admin --create-namespace
+```
+
+To provide an application `config.json`, set `config.enabled: true` and supply
+`config.json` values, or set `config.existingConfigMap` to a ConfigMap with a
+`config.json` key. The chart mounts it at `config.mountPath`.
+
+Check the deployment after installation or upgrade:
+
+```shell
+kubectl --namespace synapse-admin rollout status deployment/synapse-admin
+```
 
 ## Parameters
 

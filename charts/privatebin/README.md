@@ -36,7 +36,7 @@ helm install privatebin schoenwald/privatebin -f values.yaml
 
 ### To 0.2.0
 
-Before 0.2.0, the chart rendered `conf.php` from the `config` values but never mounted it, so PrivateBin ran with the image's built-in defaults. From 0.2.0 on, `conf.php` is mounted at `/srv/cfg/conf.php` and your `config` values take effect. Review them before upgrading, in particular `config.basepath` (the default is `https://privatebin.example.com/`), `config.template`, `config.sizelimit`, `config.traffic.limit` and `config.traffic.exempted`.
+Before 0.2.0, the chart rendered `conf.php` from the `config` values but never mounted it, so PrivateBin ran with the image's built-in defaults. From 0.2.0 on, `conf.php` is mounted at `/srv/cfg/conf.php` and your `config` values take effect. Review them before upgrading, in particular `config.basepath` (empty by default), `config.template`, `config.sizelimit`, `config.traffic.limit`, and `config.traffic.exempted`.
 
 The default `config.traffic.exempted` changed from the placeholder `"172,10.10.10/24"` to empty, so no addresses are exempted from the rate limit unless you set them.
 
