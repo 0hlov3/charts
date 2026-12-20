@@ -291,37 +291,10 @@ ingress:
   #      - chart-example.local
 
 ## @section Database Config
+## The bundled Bitnami PostgreSQL subchart was removed in chart 3.0.0.
+## @param postgresql.enabled Removed. Must stay false. Setting it to true makes the chart fail to render, so an upgrade cannot delete a bundled database that still exists. See "Migrating from the bundled PostgreSQL" in the README.
 postgresql:
-  ## @param postgresql.enabled Enables Deployment of an old Bitnami PostgreSQL Chart (deprecated)
   enabled: false
-  image:
-    ## @param postgresql.image.pullPolicy Enables Deployment of an old Bitnami PostgreSQL Chart (deprecated)
-    pullPolicy: Always
-  auth:
-    ## @param postgresql.auth.username Name for a custom user to create
-    username: "gotosocial"
-    # password:
-    ## @param postgresql.auth.database Name for a custom database to create
-    database: "gotosocial"
-    ## @param postgresql.auth.existingSecret Name of existing secret to use for PostgreSQL credentials
-    existingSecret: gts-postgresql-secret
-  ## @skip postgresql.primary GoToSocial replicaCount
-  primary:
-    persistence:
-      enabled: true
-      # existingClaim:
-      # storageClass:
-      size: 10Gi
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        cpu: 250m
-        memory: 512Mi
-  ## @skip postgresql.volumePermissions GoToSocial replicaCount
-  volumePermissions:
-    enabled: false
 
 externalPostgresql:
   ## @param externalPostgresql.enabled Enables externalPostgresql.

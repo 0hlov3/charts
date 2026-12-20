@@ -6,7 +6,7 @@ home: https://codeberg.org/superseriousbusiness/gotosocial
 
 type: application
 # Chart Version
-version: "2.2.0"
+version: "3.0.0"
 # gotosocial version
 appVersion: "0.22.6"
 
@@ -15,8 +15,3 @@ maintainers:
     email: dev@privatetrace.io
     url: https://schoenwald.aero
 
-dependencies:
-  - name: postgresql
-    version: ~11.9.13
-    repository: https://charts.bitnami.com/bitnami
-    condition: postgresql.enabled

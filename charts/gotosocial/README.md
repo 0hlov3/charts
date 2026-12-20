@@ -32,11 +32,25 @@ Ingress controller, set `ingress.enabled=true`, configure `ingress.hosts` and
 default `gotosocial.config.protocol=https`.
 
 For PostgreSQL, set `externalPostgresql.enabled=true` and provide connection
-settings. The bundled PostgreSQL dependency is deprecated and disabled by
-default. If you enable it, create the Secret named by
-`postgresql.auth.existingSecret` with `password` and `postgres-password` keys
-before installing. Keep database credentials in a Kubernetes Secret. Avoid
-passing them through `--set` or committing them to a values file.
+settings. The chart does not deploy PostgreSQL; run it separately, for example
+with [CloudNativePG](https://cloudnative-pg.io/). Keep database credentials in a
+Kubernetes Secret and reference it with `externalPostgresql.existingSecret`.
+Avoid passing them through `--set` or committing them to a values file.
+
+Example for a CloudNativePG `Cluster` named `gotosocial-db` in the same
+namespace, using the `-rw` Service and the `-app` Secret the operator creates:
+
+```yaml
+externalPostgresql:
+  enabled: true
+  host: gotosocial-db-rw
+  port: 5432
+  database: gotosocial
+  existingSecret: gotosocial-db-app
+  existingSecretUsernameKey: username
+  existingSecretPasswordKey: password
+  tls_mode: enable
+```
 
 ## Create the first account
 
@@ -54,6 +68,54 @@ kubectl --namespace gotosocial exec deployment/gotosocial -- \
   /gotosocial/gotosocial --config-path /config/config.yaml \
   admin account promote --username USERNAME
 ```
+
+## Upgrade to chart 3.0.0
+
+Chart 3.0.0 removes the bundled Bitnami PostgreSQL subchart
+(`postgresql.*`). Bitnami no longer publishes free images for it, and the
+pinned subchart was several major versions old. Releases that use SQLite or
+`externalPostgresql` upgrade without changes.
+
+If your release still sets `postgresql.enabled=true`, the chart fails to render
+with an error instead of upgrading. This stops Helm or Argo CD from deleting the
+old PostgreSQL StatefulSet and Service and starting GoToSocial on an empty
+SQLite database. Migrate the data first, while still on chart 2.x.
+
+### Migrating from the bundled PostgreSQL
+
+1. Create the new database, for example a CloudNativePG `Cluster` with a
+   `gotosocial` owner and database.
+2. Stop GoToSocial so the data does not change during the dump:
+
+   ```sh
+   kubectl --namespace gotosocial scale deployment/gotosocial --replicas=0
+   ```
+
+3. Dump the old database. The Bitnami pod is named `<release>-postgresql-0` and
+   holds the `gotosocial` user's password in `POSTGRES_PASSWORD`:
+
+   ```sh
+   kubectl --namespace gotosocial exec gotosocial-postgresql-0 -- \
+     sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U gotosocial -d gotosocial -Fc' \
+     > gotosocial.dump
+   ```
+
+4. Restore it into the new database as its owner, for example from a temporary
+   pod or a port-forward to the new database:
+
+   ```sh
+   pg_restore --no-owner --role=gotosocial -h <new-host> -U gotosocial \
+     -d gotosocial gotosocial.dump
+   ```
+
+5. Set `postgresql.enabled=false`, configure `externalPostgresql.*` (see
+   [Install](#install)), and upgrade to chart 3.0.0. Check that your accounts and
+   posts are present.
+6. Helm does not delete the old StatefulSet's PersistentVolumeClaim
+   (`data-<release>-postgresql-0`). Delete it after you have verified the
+   migration and no longer need the old data.
+
+Remove any other `postgresql.*` keys from your values. They are ignored.
 
 ## Upgrade to chart 2.1.6
 
@@ -205,29 +267,25 @@ and ensure the ingress forwards the original client address. See the
 
 ### Database Config
 
-| Name                                           | Description                                                                                       | Value                           |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------- |
-| `postgresql.enabled`                           | Enables Deployment of an old Bitnami PostgreSQL Chart (deprecated)                                | `false`                         |
-| `postgresql.image.pullPolicy`                  | Enables Deployment of an old Bitnami PostgreSQL Chart (deprecated)                                | `Always`                        |
-| `postgresql.auth.username`                     | Name for a custom user to create                                                                  | `gotosocial`                    |
-| `postgresql.auth.database`                     | Name for a custom database to create                                                              | `gotosocial`                    |
-| `postgresql.auth.existingSecret`               | Name of existing secret to use for PostgreSQL credentials                                         | `gts-postgresql-secret`         |
-| `externalPostgresql.enabled`                   | Enables externalPostgresql.                                                                       | `false`                         |
-| `externalPostgresql.host`                      | Database host                                                                                     | `postgres.postgres.svc.local`   |
-| `externalPostgresql.port`                      | Database port number                                                                              | `5432`                          |
-| `externalPostgresql.username`                  | Non-root username for GoToSocial                                                                  | `""`                            |
-| `externalPostgresql.password`                  | Password for the non-root username for GoToSocial                                                 | `""`                            |
-| `externalPostgresql.existingSecret`            | Name of an existing secret resource containing the database credentials                           | `""`                            |
-| `externalPostgresql.existingSecretUsernameKey` | Name of an existing secret key containing the database username                                   | `""`                            |
-| `externalPostgresql.existingSecretPasswordKey` | Name of an existing secret key containing the database password                                   | `postgres-password`             |
-| `externalPostgresql.tls_mode`                  | TLS Mode                                                                                          | `disable`                       |
-| `externalPostgresql.ca_cert`                   | CA Cert to use when tls mode is in required state                                                 | `""`                            |
-| `externalPostgresql.database`                  | GoToSocial database name                                                                          | `GoToSocial`                    |
-| `sqLite.address`                               | For Sqlite, this should be the path to your sqlite database file. Eg., /opt/gotosocial/sqlite.db. | `/gotosocial/storage/sqlite.db` |
-| `sqLite.journalMode`                           | SQLite journaling mode                                                                            | `WAL`                           |
-| `sqLite.synchronous`                           | SQLite synchronous mode.                                                                          | `NORMAL`                        |
-| `sqLite.cacheSize`                             | SQlite cache size.                                                                                | `8MiB`                          |
-| `sqLite.busyTimeout`                           | SQlite busy timeout.                                                                              | `30m`                           |
+| Name                                           | Description                                                                                                                                                                                               | Value                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| `postgresql.enabled`                           | Removed. Must stay false. Setting it to true makes the chart fail to render, so an upgrade cannot delete a bundled database that still exists. See "Migrating from the bundled PostgreSQL" in the README. | `false`                         |
+| `externalPostgresql.enabled`                   | Enables externalPostgresql.                                                                                                                                                                               | `false`                         |
+| `externalPostgresql.host`                      | Database host                                                                                                                                                                                             | `postgres.postgres.svc.local`   |
+| `externalPostgresql.port`                      | Database port number                                                                                                                                                                                      | `5432`                          |
+| `externalPostgresql.username`                  | Non-root username for GoToSocial                                                                                                                                                                          | `""`                            |
+| `externalPostgresql.password`                  | Password for the non-root username for GoToSocial                                                                                                                                                         | `""`                            |
+| `externalPostgresql.existingSecret`            | Name of an existing secret resource containing the database credentials                                                                                                                                   | `""`                            |
+| `externalPostgresql.existingSecretUsernameKey` | Name of an existing secret key containing the database username                                                                                                                                           | `""`                            |
+| `externalPostgresql.existingSecretPasswordKey` | Name of an existing secret key containing the database password                                                                                                                                           | `postgres-password`             |
+| `externalPostgresql.tls_mode`                  | TLS Mode                                                                                                                                                                                                  | `disable`                       |
+| `externalPostgresql.ca_cert`                   | CA Cert to use when tls mode is in required state                                                                                                                                                         | `""`                            |
+| `externalPostgresql.database`                  | GoToSocial database name                                                                                                                                                                                  | `GoToSocial`                    |
+| `sqLite.address`                               | For Sqlite, this should be the path to your sqlite database file. Eg., /opt/gotosocial/sqlite.db.                                                                                                         | `/gotosocial/storage/sqlite.db` |
+| `sqLite.journalMode`                           | SQLite journaling mode                                                                                                                                                                                    | `WAL`                           |
+| `sqLite.synchronous`                           | SQLite synchronous mode.                                                                                                                                                                                  | `NORMAL`                        |
+| `sqLite.cacheSize`                             | SQlite cache size.                                                                                                                                                                                        | `8MiB`                          |
+| `sqLite.busyTimeout`                           | SQlite busy timeout.                                                                                                                                                                                      | `30m`                           |
 
 ### Additional Config
 

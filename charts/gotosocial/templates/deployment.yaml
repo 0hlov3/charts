@@ -1,3 +1,4 @@
+{{- include "gotosocial.validateRemovedPostgresql" . }}
 {{- $fullName := include "gotosocial.fullname" . -}}
 {{- $podAnnotations := .Values.podAnnotations }}
 {{- $secretAnnotation := dict "checksum/secrets" (include (print $.Template.BasePath "/secrets.yaml") . | sha256sum) }}
@@ -72,20 +73,14 @@ spec:
             - name: SQLITE_TMPDIR
               value: "{{- .Values.sqLite.tmpdir }}"
           {{- end }}
-          {{- if and (not .Values.postgresql.enabled) .Values.externalPostgresql.enabled (ne .Values.externalPostgresql.existingSecret "") (ne .Values.externalPostgresql.existingSecretUsernameKey "") }}
+          {{- if and .Values.externalPostgresql.enabled (ne .Values.externalPostgresql.existingSecret "") (ne .Values.externalPostgresql.existingSecretUsernameKey "") }}
             - name: GTS_DB_USER
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.externalPostgresql.existingSecret }}
                   key: {{ .Values.externalPostgresql.existingSecretUsernameKey }}
           {{- end }}
-          {{- if and .Values.postgresql.enabled (ne .Values.postgresql.auth.existingSecret "") }}
-            - name: GTS_DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.postgresql.auth.existingSecret }}
-                  key: "password"
-          {{- else if and .Values.externalPostgresql.enabled (ne .Values.externalPostgresql.existingSecret "") }}
+          {{- if and .Values.externalPostgresql.enabled (ne .Values.externalPostgresql.existingSecret "") }}
             - name: GTS_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
