@@ -62,17 +62,12 @@ Create the name of the service account to use
 {{- end }}
 
 {{/*
-Create a default fully qualified app name.
-We truncate at 63 chars because some Kubernetes name fields are limited to this (by the DNS naming spec).
+Stop rendering when the removed bundled PostgreSQL is still enabled. Without
+this guard an upgrade would delete the old Bitnami StatefulSet and Service and
+Etherpad would fall back to its ephemeral DirtyDB backend.
 */}}
-{{- define "gotosocial.postgresql.fullname" -}}
-{{- printf "%s-%s" .Release.Name "postgresql" | trunc 63 | trimSuffix "-" -}}
-{{- end -}}
-{{/*
-Set postgres host
-*/}}
-{{- define "gotosocial.postgresql.host" -}}
+{{- define "etherpad.validateRemovedPostgresql" -}}
 {{- if .Values.postgresql.enabled -}}
-{{- template "gotosocial.postgresql.fullname" . -}}
+{{- fail "postgresql.enabled=true is no longer supported: chart 0.6.0 removed the bundled Bitnami PostgreSQL subchart. Upgrading would delete its StatefulSet and Service. Stay on chart 0.5.x, dump the database with pg_dump, restore it into an external PostgreSQL (for example CloudNativePG), then set postgresql.enabled=false and configure externalPostgresql.*. See \"Migrating from the bundled PostgreSQL\" in the chart README." -}}
 {{- end -}}
 {{- end -}}

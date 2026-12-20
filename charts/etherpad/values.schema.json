@@ -258,7 +258,7 @@
     "externalPostgresql": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Externally managed PostgreSQL database. Mutually exclusive with postgresql.enabled.",
+      "description": "Externally managed PostgreSQL database.",
       "properties": {
         "enabled": { "type": "boolean" },
         "host": { "type": "string", "description": "Hostname of the external PostgreSQL server." },
@@ -274,17 +274,9 @@
     },
     "postgresql": {
       "type": "object",
-      "description": "Bundled Bitnami PostgreSQL subchart values. Only the keys used by this chart are validated; everything else is passed to the subchart.",
+      "description": "Removed in chart 0.6.0. Only enabled is checked; true makes the chart fail to render. Other keys from older values files are accepted and ignored.",
       "properties": {
-        "enabled": { "type": "boolean", "description": "Deploy the bundled PostgreSQL subchart. Mutually exclusive with externalPostgresql.enabled." },
-        "auth": {
-          "type": "object",
-          "properties": {
-            "username": { "type": "string" },
-            "database": { "type": "string" },
-            "existingSecret": { "type": "string" }
-          }
-        }
+        "enabled": { "type": "boolean", "description": "Removed. Must stay false." }
       }
     },
     "serviceAccount": {

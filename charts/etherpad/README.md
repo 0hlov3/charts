@@ -2,9 +2,57 @@
 
 This chart deploys the official Etherpad Docker image.
 
+## Upgrade to chart 0.6.0
+
+Chart 0.6.0 removes the bundled Bitnami PostgreSQL subchart (`postgresql.*`).
+Bitnami no longer publishes free images for it, and the pinned subchart was
+several major versions old. Releases that use DirtyDB or `externalPostgresql`
+upgrade without changes.
+
+If your release still sets `postgresql.enabled=true`, the chart fails to render
+with an error instead of upgrading. This stops Helm or Argo CD from deleting the
+old PostgreSQL StatefulSet and Service and starting Etherpad on an empty DirtyDB.
+Migrate the data first, while still on chart 0.5.x.
+
+### Migrating from the bundled PostgreSQL
+
+1. Create the new database, for example a CloudNativePG `Cluster` with an
+   `etherpad` owner and database.
+2. Stop Etherpad so pads do not change during the dump:
+
+   ```sh
+   kubectl --namespace etherpad scale deployment/etherpad --replicas=0
+   ```
+
+3. Dump the old database. The Bitnami pod is named `<release>-postgresql-0` and
+   holds the `etherpad` user's password in `POSTGRES_PASSWORD`:
+
+   ```sh
+   kubectl --namespace etherpad exec etherpad-postgresql-0 -- \
+     sh -c 'PGPASSWORD="$POSTGRES_PASSWORD" pg_dump -U etherpad -d etherpad -Fc' \
+     > etherpad.dump
+   ```
+
+4. Restore it into the new database as its owner, for example from a temporary
+   pod or a port-forward to the new database:
+
+   ```sh
+   pg_restore --no-owner --role=etherpad -h <new-host> -U etherpad \
+     -d etherpad etherpad.dump
+   ```
+
+5. Set `postgresql.enabled=false`, configure `externalPostgresql.*` (see
+   [PostgreSQL configuration](#postgresql-configuration)), and upgrade to chart
+   0.6.0. Open a few pads to check that their content and history are present.
+6. Helm does not delete the old StatefulSet's PersistentVolumeClaim
+   (`data-<release>-postgresql-0`). Delete it after you have verified the
+   migration and no longer need the old data.
+
+Remove any other `postgresql.*` keys from your values. They are ignored.
+
 ## Upgrade from Etherpad 2.x
 
-Chart 0.5.1 uses `etherpad/etherpad:3.3.30` by default. Back up the database
+Chart 0.6.0 uses `etherpad/etherpad:3.3.30` by default. Back up the database
 before upgrading. The notes below cover changes introduced when moving from
 chart 0.3.0 (Etherpad 2.7.2) to the 0.4.x series. Review the upstream release
 notes for changes between your current Etherpad version and 3.3.30.
@@ -143,21 +191,21 @@ documents in `settings.json.docker`. Set `etherpad.logging.ipLogging` directly
 
 ### PostgreSQL configuration
 
-The chart supports exactly three database modes, chosen by two independent
-booleans:
+The chart supports two database modes, chosen by `externalPostgresql.enabled`:
 
-| `postgresql.enabled` | `externalPostgresql.enabled` | Result |
-|---|---|---|
-| `false` | `false` | Etherpad's default DirtyDB backend (ephemeral, no `DB_*` vars rendered) |
-| `false` | `true`  | Externally managed PostgreSQL (any provider) |
-| `true`  | `false` | Bundled Bitnami PostgreSQL subchart |
-| `true`  | `true`  | **Invalid.** The chart fails to render with an explicit error — enabling both would deploy an unused bundled PostgreSQL instance (and its persistent storage) while Etherpad actually connects to the external database. Set exactly one to `true`. |
+| `externalPostgresql.enabled` | Result |
+|---|---|
+| `false` | Etherpad's default DirtyDB backend (ephemeral, no `DB_*` vars rendered) |
+| `true`  | Externally managed PostgreSQL (any provider) |
+
+The chart no longer deploys PostgreSQL itself. `postgresql.enabled` is kept only
+as a guard: setting it to `true` makes the chart fail to render. See
+[Upgrade to chart 0.6.0](#upgrade-to-chart-060).
 
 Verified/supported:
 
 - Discrete fields — `externalPostgresql.host`/`port`/`database`/`username`/`password` (or `externalPostgresql.existingSecret`) render Etherpad's standard `DB_TYPE`/`DB_HOST`/`DB_PORT`/`DB_NAME`/`DB_USER`/`DB_PASS` variables. This is the only verified way to configure an external PostgreSQL database through the stock image. `externalPostgresql.host` is used exactly as given — the chart makes no assumptions about the database running in the same Helm release/namespace, so any Service DNS name (short name or FQDN) from any PostgreSQL provider or operator works.
 - External existing Secret — set `externalPostgresql.existingSecret` to a pre-created Secret name and Etherpad reads both `DB_USER` and `DB_PASS` from it via `secretKeyRef`, instead of the literal `username`/`password` values. The Secret keys default to `username`/`password` for backward compatibility, but are configurable via `externalPostgresql.existingSecretUsernameKey`/`existingSecretPasswordKey` if your Secret uses different key names. The chart never copies these credentials into a chart-managed Secret or ConfigMap.
-- Bundled PostgreSQL (`postgresql.enabled: true`) — the chart always wires `DB_PASS` through a `secretKeyRef` against the Bitnami `postgresql` subchart's own Secret (`<release>-postgresql`, key `password`), whether that Secret's password was auto-generated by the subchart or set explicitly via `postgresql.auth.password`. The bundled PostgreSQL password is never inlined into the Etherpad Deployment as plain text. Set `postgresql.auth.existingSecret` to use your own pre-created Secret instead (same `password` key expectation).
 - `extraEnv` — a generic list of extra Kubernetes `EnvVar` objects appended to the Etherpad container, for provider-specific settings this chart doesn't (and shouldn't) model directly. For example, Etherpad's PostgreSQL driver (`node-postgres`, via `ueberdb2`) reads the standard libpq `PGSSLMODE` environment variable when no explicit `ssl` setting is present in `settings.json`, so `extraEnv` can be used to set it. **This is not a chart-verified TLS feature** — whether it actually satisfies your PostgreSQL server/operator's TLS requirements depends on your setup and must be tested end-to-end; the chart makes no claims about which `PGSSLMODE` values work or that certificate verification is possible (the stock image has no way to supply a custom CA/client cert/key for the database connection).
 
 Deprecated/unsupported:
@@ -167,9 +215,6 @@ Deprecated/unsupported:
 #### Example: external PostgreSQL with an existing Secret
 
 ```yaml
-postgresql:
-  enabled: false
-
 externalPostgresql:
   enabled: true
   host: postgres.example.internal
@@ -193,9 +238,6 @@ with username/password keys. Assuming a CloudNativePG `Cluster` named
 credentials Secret:
 
 ```yaml
-postgresql:
-  enabled: false
-
 externalPostgresql:
   enabled: true
   host: etherpad-postgresql-rw        # the Cluster's read/write Service;
@@ -357,7 +399,7 @@ externalPostgresql:
 
 | Name                                           | Description                                                                                                                                                                                                                        | Value                  |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `externalPostgresql.enabled`                   | Use an externally managed PostgreSQL database instead of Etherpad's default DirtyDB backend or the bundled Bitnami subchart. Mutually exclusive with postgresql.enabled                                                            | `false`                |
+| `externalPostgresql.enabled`                   | Use an externally managed PostgreSQL database instead of Etherpad's default DirtyDB backend                                                                                                                                        | `false`                |
 | `externalPostgresql.host`                      | Hostname or Kubernetes Service DNS name of the external PostgreSQL server (any provider/operator; no assumptions are made about naming or namespace)                                                                               | `etherpad.example.com` |
 | `externalPostgresql.port`                      | TCP port of the external PostgreSQL server                                                                                                                                                                                         | `5432`                 |
 | `externalPostgresql.database`                  | Name of the database Etherpad connects to                                                                                                                                                                                          | `etherpad`             |
@@ -368,14 +410,11 @@ externalPostgresql:
 | `externalPostgresql.existingSecretPasswordKey` | Key inside externalPostgresql.existingSecret that holds the database password                                                                                                                                                      | `password`             |
 | `externalPostgresql.useConnectionString`       | Deprecated/unsupported: DB_URL is not honored by Etherpad's PostgreSQL driver on the stock image. Must stay false; setting it to true makes the chart fail to render instead of silently deploying a broken database configuration | `false`                |
 
-### Bundled PostgreSQL parameters (Bitnami dependency)
+### Removed bundled PostgreSQL
 
-| Name                             | Description                                                                                                                                                                                                                               | Value      |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `postgresql.enabled`             | Deploy PostgreSQL using the bundled Bitnami subchart instead of Etherpad's default DirtyDB backend or an external database. Mutually exclusive with externalPostgresql.enabled                                                            | `false`    |
-| `postgresql.auth.username`       | Username for the PostgreSQL database Etherpad connects to (created by the Bitnami subchart)                                                                                                                                               | `etherpad` |
-| `postgresql.auth.database`       | Name of the PostgreSQL database created by the Bitnami subchart for Etherpad                                                                                                                                                              | `etherpad` |
-| `postgresql.auth.existingSecret` | Name of an existing Secret for the bundled PostgreSQL credentials, as understood by the Bitnami subchart. Leave empty to use the subchart's own auto-generated password, which Etherpad still reads via secretKeyRef rather than inlining | `""`       |
+| Name                 | Description                                                                                                                                                                                              | Value   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `postgresql.enabled` | Removed. Must stay false. Setting it to true makes the chart fail to render, so an upgrade cannot delete a bundled database that still exists. See "Migrating from the bundled PostgreSQL" in the README | `false` |
 
 ### Service account parameters
 

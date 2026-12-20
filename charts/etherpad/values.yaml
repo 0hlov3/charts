@@ -237,7 +237,7 @@ etherpad:
 ## @section External PostgreSQL parameters
 
 externalPostgresql:
-  ## @param externalPostgresql.enabled Use an externally managed PostgreSQL database instead of Etherpad's default DirtyDB backend or the bundled Bitnami subchart. Mutually exclusive with postgresql.enabled
+  ## @param externalPostgresql.enabled Use an externally managed PostgreSQL database instead of Etherpad's default DirtyDB backend
   enabled: false
   ## @param externalPostgresql.host Hostname or Kubernetes Service DNS name of the external PostgreSQL server (any provider/operator; no assumptions are made about naming or namespace)
   host: "etherpad.example.com"
@@ -265,32 +265,12 @@ externalPostgresql:
   ## @param externalPostgresql.useConnectionString Deprecated/unsupported: DB_URL is not honored by Etherpad's PostgreSQL driver on the stock image. Must stay false; setting it to true makes the chart fail to render instead of silently deploying a broken database configuration
   useConnectionString: false
 
-## @section Bundled PostgreSQL parameters (Bitnami dependency)
+## @section Removed bundled PostgreSQL
 
-# https://github.com/bitnami/charts/tree/main/bitnami/postgresql
+## The bundled Bitnami PostgreSQL subchart was removed in chart 0.6.0.
+## @param postgresql.enabled Removed. Must stay false. Setting it to true makes the chart fail to render, so an upgrade cannot delete a bundled database that still exists. See "Migrating from the bundled PostgreSQL" in the README
 postgresql:
-  ## @param postgresql.enabled Deploy PostgreSQL using the bundled Bitnami subchart instead of Etherpad's default DirtyDB backend or an external database. Mutually exclusive with externalPostgresql.enabled
   enabled: false
-  auth:
-    ## @param postgresql.auth.username Username for the PostgreSQL database Etherpad connects to (created by the Bitnami subchart)
-    username: "etherpad"
-    # password:
-    ## @param postgresql.auth.database Name of the PostgreSQL database created by the Bitnami subchart for Etherpad
-    database: "etherpad"
-    ## @param postgresql.auth.existingSecret [string] Name of an existing Secret for the bundled PostgreSQL credentials, as understood by the Bitnami subchart. Leave empty to use the subchart's own auto-generated password, which Etherpad still reads via secretKeyRef rather than inlining
-    existingSecret: ""
-  ## @skip postgresql.primary Remaining configuration (persistence, resources, etc.) for the bundled Bitnami PostgreSQL primary instance; refer to the Bitnami postgresql chart's own documentation
-  primary:
-    persistence:
-      enabled: true
-      size: 1Gi
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        cpu: 250m
-        memory: 512Mi
 
 ## @section Service account parameters
 

@@ -1,3 +1,4 @@
+{{- include "etherpad.validateRemovedPostgresql" . }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -196,9 +197,6 @@ spec:
               value: {{ .Values.etherpad.advanced.exposeVersion |quote }}
             - name: LOWER_CASE_PAD_IDS
               value: "{{ .Values.etherpad.padOptions.lowercasePadIDs }}"
-            {{- if and .Values.postgresql.enabled .Values.externalPostgresql.enabled }}
-            {{ fail "postgresql.enabled and externalPostgresql.enabled cannot both be true: choose exactly one PostgreSQL mode. Enabling both deploys an unused bundled PostgreSQL instance (and its persistent storage) while Etherpad connects to the external database instead. Set one of the two to false." }}
-            {{- end }}
             {{- if .Values.externalPostgresql.enabled }}
             {{- if .Values.externalPostgresql.useConnectionString }}
             {{ fail "externalPostgresql.useConnectionString is not supported: the stock Etherpad Docker image does not honor a PostgreSQL connection string (DB_URL is not consumed by Etherpad's pg driver, and settings.json.docker has no working alternative). Set externalPostgresql.useConnectionString to false and configure externalPostgresql.host/port/database/username/password (or existingSecret) instead. See the chart README for details." }}
@@ -227,33 +225,6 @@ spec:
               value: {{ .Values.externalPostgresql.username }}
             - name: DB_PASS
               value: {{ .Values.externalPostgresql.password }}
-            {{- end }}
-            {{- else if .Values.postgresql.enabled }}
-            - name: DB_TYPE
-              value: postgres
-            - name: DB_HOST
-              value: "{{ include "gotosocial.postgresql.host" . }}"
-            - name: DB_PORT
-              value: "5432"
-            - name: DB_NAME
-              value: {{ .Values.postgresql.auth.database }}
-            - name: DB_USER
-              value: {{ .Values.postgresql.auth.username }}
-            {{- if .Values.postgresql.auth.existingSecret }}
-            - name: DB_PASS
-              valueFrom:
-                secretKeyRef:
-                  name: {{ .Values.postgresql.auth.existingSecret }}
-                  key: password
-            {{- else }}
-            - name: DB_PASS
-              valueFrom:
-                secretKeyRef:
-                  # Bitnami's postgresql subchart always writes the effective
-                  # password (auto-generated or postgresql.auth.password) to
-                  # its own Secret under this key, so we never inline it here.
-                  name: {{ include "gotosocial.postgresql.fullname" . }}
-                  key: password
             {{- end }}
             {{- end }}
             {{- with .Values.extraEnv }}
