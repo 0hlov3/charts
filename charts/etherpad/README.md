@@ -4,16 +4,22 @@ This chart deploys the official Etherpad Docker image.
 
 ## Upgrade from Etherpad 2.x
 
-Chart 0.4.3 uses `etherpad/etherpad:3.3.22` by default. Back up the database
+Chart 0.5.1 uses `etherpad/etherpad:3.3.30` by default. Back up the database
 before upgrading. The notes below cover changes introduced when moving from
 chart 0.3.0 (Etherpad 2.7.2) to the 0.4.x series. Review the upstream release
-notes for changes between your current Etherpad version and 3.3.22.
+notes for changes between your current Etherpad version and 3.3.30.
 
 Earlier 3.3.x fixes included:
 
 - 3.3.4 fixes a stored XSS in the `createDiffHTML` API output (GHSA-6vx2-3gwr-958v).
 - 3.3.6 fixes an OIDC login bypass for accounts configured without a password
   (GHSA-62cj-9j72-mfrh).
+- 3.3.27 makes session transfer codes redeemable only by `POST` from the welcome
+  page. Scripts that redeemed codes with `GET` must switch.
+- 3.3.29 caps HTTP API form bodies at 10 MB (`apiMaxBodySize`, Docker variable
+  `API_MAX_BODY_SIZE`). Larger `setText`/`setHTML` form posts now return 413.
+- 3.3.30 rate limits session transfers (`TOKEN_TRANSFER_RATE_LIMIT_WINDOW`,
+  `TOKEN_TRANSFER_MAX_REQ_PER_IP`).
 
 If you are upgrading from chart `0.3.0` (Etherpad `2.7.2`), the following
 chart changes apply even if you do not touch your `values.yaml`:
