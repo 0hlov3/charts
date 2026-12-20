@@ -4957,6 +4957,37 @@ entries:
   matrix-synapse:
   - apiVersion: v2
     appVersion: v1.167.1
+    created: "2026-12-20T14:02:46.792802872Z"
+    dependencies:
+    - condition: dragonfly.enabled
+      name: dragonfly
+      repository: oci://ghcr.io/dragonflydb/dragonfly/helm
+      version: v2.2.1
+    description: A Helm chart for deploying Matrix Synapse on Kubernetes
+    digest: 79bd4e65951f4dddee1966ea61762dad46552bf3959756f1a8d30e652f6e62b4
+    home: https://github.com/element-hq/synapse
+    icon: https://avatars.githubusercontent.com/u/13446337?s=48&v=4
+    keywords:
+    - matrix
+    - synapse
+    - chat
+    - helm
+    - kubernetes
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: matrix-synapse
+    sources:
+    - https://github.com/element-hq/synapse
+    - https://matrix.org
+    - https://www.dragonflydb.io
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/matrix-synapse-1.1.2/matrix-synapse-1.1.2.tgz
+    version: 1.1.2
+  - apiVersion: v2
+    appVersion: v1.167.1
     created: "2026-12-20T13:53:57.546662611Z"
     dependencies:
     - condition: dragonfly.enabled
@@ -8382,4 +8413,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-20T13:53:57.891139111Z"
+generated: "2026-12-20T14:02:46.793311458Z"
