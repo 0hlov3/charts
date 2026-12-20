@@ -6,7 +6,7 @@ home: https://github.com/element-hq/synapse
 type: application
 
 # Chart version should follow semantic versioning: https://semver.org/
-version: 1.1.1
+version: 1.1.2
 
 # Application version reflects the specific release of the application.
 # Use quotes to preserve formatting.
@@ -35,6 +35,6 @@ keywords:
 # Dependencies required for this chart to work. Semantic version ranges allow flexibility.
 dependencies:
   - name: dragonfly
-    version: "v1.27.1"
+    version: "v2.2.1"
     repository: "oci://ghcr.io/dragonflydb/dragonfly/helm"
     condition: dragonfly.enabled

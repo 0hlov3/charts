@@ -1,6 +1,6 @@
 dependencies:
 - name: dragonfly
   repository: oci://ghcr.io/dragonflydb/dragonfly/helm
-  version: v1.27.1
-digest: sha256:7cd34bd6adb3a47f4996533dbd5eb173f44111408112a92f8792d35390b563ac
-generated: "2025-02-25T09:01:21.755339094Z"
+  version: v2.2.1
+digest: sha256:ac815eb29ae3c8318dcc86ce71c4bd3e5496bf22b5d7b466df06c54af4185158
+generated: "2026-12-20T15:00:58.876820951+01:00"
