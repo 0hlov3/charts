@@ -1,0 +1,83 @@
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ printf "%s-network" (include "gotosocial.fullname" . | trunc 55 | trimSuffix "-") }}
+  labels:
+    {{- include "gotosocial.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      {{- include "gotosocial.selectorLabels" . | nindent 6 }}
+  ingress:
+    {{- if .Values.ciliumNetworkPolicy.allowIngressControllers }}
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ingress-nginx
+            "app.kubernetes.io/name": ingress-nginx
+            "app.kubernetes.io/component": controller
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ingress-nginx-internal
+            "app.kubernetes.io/name": ingress-nginx
+            "app.kubernetes.io/component": controller
+      toPorts:
+        - ports:
+            - port: http
+              protocol: TCP
+    {{- end }}
+    {{- if .Values.ciliumNetworkPolicy.allowNodeProbes }}
+    - fromEntities:
+        - host
+        - remote-node
+      toPorts:
+        - ports:
+            - port: http
+              protocol: TCP
+    {{- end }}
+    {{- with .Values.ciliumNetworkPolicy.extraIngress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if not (or .Values.ciliumNetworkPolicy.allowIngressControllers .Values.ciliumNetworkPolicy.allowNodeProbes .Values.ciliumNetworkPolicy.extraIngress) }}
+    []
+    {{- end }}
+  egress:
+    {{- if .Values.ciliumNetworkPolicy.allowDNS }}
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    {{- end }}
+    {{- if .Values.ciliumNetworkPolicy.allowInternet }}
+    - toCIDRSet:
+        - cidr: 0.0.0.0/0
+          except:
+            - 0.0.0.0/8
+            - 10.0.0.0/8
+            - 100.64.0.0/10
+            - 127.0.0.0/8
+            - 169.254.0.0/16
+            - 172.16.0.0/12
+            - 192.168.0.0/16
+            - 224.0.0.0/4
+            - 240.0.0.0/4
+        - cidr: ::/0
+          except:
+            - ::/128
+            - ::1/128
+            - fc00::/7
+            - fe80::/10
+            - ff00::/8
+    {{- end }}
+    {{- with .Values.ciliumNetworkPolicy.extraEgress }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+    {{- if not (or .Values.ciliumNetworkPolicy.allowDNS .Values.ciliumNetworkPolicy.allowInternet .Values.ciliumNetworkPolicy.extraEgress) }}
+    []
+    {{- end }}
+{{- end }}

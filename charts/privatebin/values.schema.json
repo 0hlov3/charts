@@ -33,6 +33,19 @@
     }
   },
   "properties": {
+    "ciliumNetworkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "allowIngressControllers": { "type": "boolean" },
+        "allowNodeProbes": { "type": "boolean" },
+        "extraIngress": { "type": "array", "items": { "type": "object" } },
+        "allowDNS": { "type": "boolean" },
+        "allowInternet": { "type": "boolean" },
+        "extraEgress": { "type": "array", "items": { "type": "object" } }
+      }
+    },
     "global": { "type": "object", "description": "Global values shared with parent and sibling charts." },
     "replicaCount": { "type": "integer", "minimum": 0, "description": "Number of PrivateBin replicas. Keep at 1 with persistence enabled: the PVC is ReadWriteOnce, so other pods cannot share it." },
     "image": {

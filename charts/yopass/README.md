@@ -85,7 +85,7 @@ securityContext:
 | `config`                      | Frontend/runtime feature flags returned via /config                           |         |
 | `config.disable_upload`       | Disable file upload endpoints and UI (maps to --disable-upload)               | `false` |
 | `config.prefetch_secret`      | Enable prefetch/status check for one-time secrets (maps to --prefetch-secret) | `true`  |
-| `config.disable_features`     | Hide the help page and its navigation link (maps to --disable-features)      | `true`  |
+| `config.disable_features`     | Hide the help page and its navigation link (maps to --disable-features)       | `true`  |
 | `config.no_language_switcher` | Hide the language switcher in the UI (maps to --no-language-switcher)         | `false` |
 
 ### Metrics
@@ -173,6 +173,19 @@ securityContext:
 | `memcached.image.tag`        | Memcached image tag (must be set, no `latest`)                                                      | `1.6.45-alpine` |
 | `memcached.image.pullPolicy` | Memcached image pull policy                                                                         | `IfNotPresent`  |
 | `memcached.resources`        | CPU/Memory resource requests/limits for Memcached (default limits/requests: cpu=100m, memory=100Mi) | `{}`            |
+
+### Cilium network policy
+
+| Name                                          | Description                                                                                                         | Value        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `ciliumNetworkPolicy.enabled`                 | Create a CiliumNetworkPolicy for this chart's application Pods. Requires Cilium and its CRD.                        | `false`      |
+| `ciliumNetworkPolicy.allowIngressControllers` | Allow the ingress-nginx and ingress-nginx-internal controller Pods to reach the named http port.                    | `true`       |
+| `ciliumNetworkPolicy.allowNodeProbes`         | Allow host and remote-node entities to reach the named http port for probes.                                        | `true`       |
+| `ciliumNetworkPolicy.metricsNamespace`        | Namespace allowed to scrape the metrics port when metrics.enabled is true. Set empty to disable the automatic rule. | `monitoring` |
+| `ciliumNetworkPolicy.extraIngress`            | Additional Cilium ingress rules for internal callers or monitoring.                                                 | `[]`         |
+| `ciliumNetworkPolicy.allowDNS`                | Allow CoreDNS on TCP and UDP port 53.                                                                               | `true`       |
+| `ciliumNetworkPolicy.allowInternet`           | Allow public IPv4 and IPv6 destinations, excluding private and local ranges.                                        | `true`       |
+| `ciliumNetworkPolicy.extraEgress`             | Additional Cilium egress rules for internal services.                                                               | `[]`         |
 
 ## Contributing
 Issues and PRs welcome! Please bump the chart version in Chart.yaml when changing templates or values, and keep this README’s Parameters in sync using the [Bitnami generator](https://github.com/bitnami/readme-generator-for-helm).

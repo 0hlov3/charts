@@ -40,6 +40,19 @@
     }
   },
   "properties": {
+    "ciliumNetworkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "allowIngressControllers": { "type": "boolean" },
+        "allowNodeProbes": { "type": "boolean" },
+        "extraIngress": { "type": "array", "items": { "type": "object" } },
+        "allowDNS": { "type": "boolean" },
+        "allowInternet": { "type": "boolean" },
+        "extraEgress": { "type": "array", "items": { "type": "object" } }
+      }
+    },
     "global": { "type": "object", "description": "Global values shared with parent and sibling charts." },
     "nameOverride": { "type": "string", "description": "String to partially override chart name." },
     "fullnameOverride": { "type": "string", "description": "String to fully override chart fullname." },

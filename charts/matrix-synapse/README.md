@@ -148,14 +148,14 @@ spec:
 | Name               | Description                                     | Value                |
 | ------------------ | ----------------------------------------------- | -------------------- |
 | `image.registry`   | Global Docker image registry                    | `ghcr.io`            |
-| `image.repository` | Synapse image repository                         | `element-hq/synapse` |
+| `image.repository` | Global Docker registry secret names as an array | `element-hq/synapse` |
 | `image.pullPolicy` | default image pullPolicy                        | `IfNotPresent`       |
 | `image.tag`        | default image tag                               | `""`                 |
 
 ### Synapse Config
 
 | Name                                                                 | Description                                                                                                                                                                                        | Value           |
-|----------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------|
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | `config.server.server_name`                                          | This sets the public-facing domain of the server e.g. matrix.org or localhost:8080.                                                                                                                | `""`            |
 | `config.server.public_baseurl`                                       | The public-facing base URL that clients use to access this Homeserver (not including _matrix/...). This is the same URL a user might enter into the 'Custom Homeserver URL' field on their client. | `""`            |
 | `config.server.web_client_location`                                  | The absolute URL to the web client which / will redirect to. Defaults to none.                                                                                                                     | `""`            |
@@ -177,9 +177,9 @@ spec:
 | `config.server.email.enable_notifs`                                  | Set to true to allow users to receive e-mail notifications.                                                                                                                                        | `""`            |
 | `config.server.email.client_base_url`                                | Custom URL for client links within the email notifications.                                                                                                                                        | `""`            |
 | `config.mediaStore.enable_media_repo`                                | Enable the media store service in the Synapse master. Defaults to true.                                                                                                                            | `true`          |
-| `config.mediaStore.persistence.enabled`                              | Persist media on a PVC; when false, use an emptyDir that is lost on pod replacement.                                                                                                              | `true`          |
-| `config.mediaStore.persistence.size`                                 | Requested media PVC size.                                                                                                                                                                          | `2Gi`           |
-| `config.mediaStore.persistence.accessMode`                           | Access mode for the media PVC.                                                                                                                                                                     | `ReadWriteOnce` |
+| `config.mediaStore.persistence.enabled`                              | Enable persistence mediaStore, if false refers to emptyDir (not recommendet).                                                                                                                      | `true`          |
+| `config.mediaStore.persistence.size`                                 | Defines the Size of Peristant volume for Media.                                                                                                                                                    | `2Gi`           |
+| `config.mediaStore.persistence.accessMode`                           | Enable persistence for SQLite data.                                                                                                                                                                | `ReadWriteOnce` |
 | `config.mediaStore.persistence.storageClassName`                     | If empty uses the default storageClass.                                                                                                                                                            | `""`            |
 | `config.metrics.enable_metrics`                                      | Set to true to enable collection and rendering of performance metrics. Defaults to false.                                                                                                          | `false`         |
 | `config.metrics.report_stats`                                        | Whether or not to report homeserver usage statistics. This is originally set when generating the config.                                                                                           | `false`         |
@@ -196,8 +196,8 @@ spec:
 | `config.apiConfiguration.existingSecret.keys.macaroon_secret_key`    |                                                                                                                                                                                                    | `""`            |
 | `config.signingKeys.trusted_key_servers`                             | The trusted servers to download signing keys from.                                                                                                                                                 | `[]`            |
 | `config.signingKeys.suppress_key_server_warning`                     | Set the following to true to disable the warning that is emitted when the trusted_key_servers include 'matrix.org'.                                                                                | `false`         |
-| `config.oidc_providers_enabled`                                      | Enables an OIDC provider config [synapse-oidc-config](#synapse-oidc-config)                                                                                                                        | `false`         |
-| `config.oidc_providers`                                              | Configures an OIDC provider [synapse-oidc-config](#synapse-oidc-config)                                                                                                                            | `[]`            |
+| `config.oidc_providers_enabled`                                      | Enables an OIDC Providor config [#synapse-oidc-config](synapse-oidc-config)                                                                                                                        | `false`         |
+| `config.oidc_providers`                                              | Configures an OIDC Providor [#synapse-oidc-config](synapse-oidc-config)                                                                                                                            | `[]`            |
 | `extraListeners`                                                     | Configure Extra listeners if needed.                                                                                                                                                               | `[]`            |
 | `extraConfig`                                                        | Provide custom Synapse configurations in this section.                                                                                                                                             | `{}`            |
 | `extraCommands`                                                      | Extra commands to run when starting Synapse                                                                                                                                                        | `[]`            |
@@ -206,8 +206,8 @@ spec:
 
 | Name                             | Description                             | Value   |
 | -------------------------------- | --------------------------------------- | ------- |
-| `logConfig.useStructuredLogging` | Enable structured logging       | `false` |
-| `logConfig.logLevel`             | Synapse log level               | `INFO`  |
+| `logConfig.useStructuredLogging` | If Synapseshould use structured logging | `false` |
+| `logConfig.logLevel`             | The Loglevel of Synapse                 | `INFO`  |
 | `logConfig.extraLoggers`         | Configure extra loggers                 | `{}`    |
 
 ### Synapse Database Configuration
@@ -215,7 +215,7 @@ spec:
 | Name                                              | Description                                                                        | Value                                     |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
 | `sqlite.enabled`                                  | Enable SQLite as the database backend.                                             | `false`                                   |
-| `sqlite.persistence.enabled`                      | Enable persistence for SQLite data, if false refers to emptyDir (not recommended). | `true`                                    |
+| `sqlite.persistence.enabled`                      | Enable persistence for SQLite data, if false refers to emptyDir (not recommendet). | `true`                                    |
 | `sqlite.persistence.size`                         | Persistent Volume size for SQLite data.                                            | `2Gi`                                     |
 | `sqlite.persistence.accessMode`                   | Access mode for the Persistent Volume.                                             | `ReadWriteOnce`                           |
 | `sqlite.persistence.storageClassName`             | If empty uses the default storageClass.                                            | `""`                                      |
@@ -228,15 +228,15 @@ spec:
 | `externalPostgresql.existingSecret.name`          | Name of an existing Kubernetes secret containing database credentials.             | `""`                                      |
 | `externalPostgresql.existingSecret.keys.host`     | Key for the host in the existing secret.                                           | `""`                                      |
 | `externalPostgresql.existingSecret.keys.port`     | Key for the port in the existing secret.                                           | `""`                                      |
-| `externalPostgresql.existingSecret.keys.database` | Key for the database name in the existing Secret.                              | `""`                                      |
+| `externalPostgresql.existingSecret.keys.database` | Key for the port in the existing secret.                                           | `""`                                      |
 | `externalPostgresql.existingSecret.keys.username` | Key for the username in the existing secret.                                       | `""`                                      |
 | `externalPostgresql.existingSecret.keys.password` | Key for the password in the existing secret.                                       | `""`                                      |
 
-### Experimental Dragonfly dependency
+### Redis/Dragonfly WiP Don't USE right NOW!
 
 | Name                | Description                                                  | Value   |
 | ------------------- | ------------------------------------------------------------ | ------- |
-| `dragonfly.enabled` | Deploy the experimental Dragonfly dependency | `false` |
+| `dragonfly.enabled` | Enables Deployment of dragonflyDB as Redis replacement [WiP] | `false` |
 
 ### General
 
@@ -259,7 +259,7 @@ spec:
 | `securityContext.runAsUser`         | Set containers Security Context runAsUser                                                                                        | `1000`      |
 | `service.type`                      | Sets the Service Type.                                                                                                           | `ClusterIP` |
 | `service.port`                      | Sets the Service port.                                                                                                           | `8008`      |
-| `ingress.enabled`                   | Enable Ingress for Synapse                                                                                                    | `false`     |
+| `ingress.enabled`                   | Enable ingress record generation for Keycloak                                                                                    | `false`     |
 | `ingress.className`                 | IngressClass that will be be used to implement the Ingress (Kubernetes 1.18+)                                                    | `""`        |
 | `ingress.annotations`               | Additional annotations for the Ingress resource. To enable certificate autogeneration, place here your cert-manager annotations. | `{}`        |
 | `ingress.tls`                       | Enable TLS configuration for the hostname defined at ingress.hostname parameter                                                  | `[]`        |
@@ -269,14 +269,26 @@ spec:
 
 | Name                                         | Description                                                   | Value             |
 | -------------------------------------------- | ------------------------------------------------------------- | ----------------- |
-| `signingkey.job.enabled`                     | Run the job that creates the signing key Secret           | `false`           |
-| `signingkey.job.storeSecretImage.registry`   | kubectl image registry for the signing key job            | `docker.io`       |
-| `signingkey.job.storeSecretImage.repository` | kubectl image repository for the signing key job          | `bitnami/kubectl` |
-| `signingkey.job.storeSecretImage.tag`        | kubectl image tag for the signing key job                 | `latest`          |
+| `signingkey.job.enabled`                     | Enables the signinkeyjob to create a SigningKey if nor exists | `false`           |
+| `signingkey.job.storeSecretImage.registry`   | The Kubectl Image Registry to for storing the singinKey       | `docker.io`       |
+| `signingkey.job.storeSecretImage.repository` | The Kubectl Image Rposiory to for storing the singinKey       | `bitnami/kubectl` |
+| `signingkey.job.storeSecretImage.tag`        | The Kubectl Image Tag to for storing the singinKey            | `latest`          |
 | `signingkey.job.storeSecretImage.pullPolicy` | The Kubectl Image pullPolicy                                  | `IfNotPresent`    |
-| `signingkey.existingSecret`                  | Name of an existing signing key Secret                    | `""`              |
-| `signingkey.existingSecretKey`               | Key in the existing signing key Secret                    | `""`              |
+| `signingkey.existingSecret`                  | The Secret of the SinginKey if Exists                         | `""`              |
+| `signingkey.existingSecretKey`               | The Secret Key of the SinginKey where the key is stored       | `""`              |
 | `signingkey.resources`                       | Resources of the SigningKeyJob Containers                     | `{}`              |
+
+### Cilium network policy
+
+| Name                                          | Description                                                                                      | Value   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------- |
+| `ciliumNetworkPolicy.enabled`                 | Create a CiliumNetworkPolicy for this chart's application Pods. Requires Cilium and its CRD.     | `false` |
+| `ciliumNetworkPolicy.allowIngressControllers` | Allow the ingress-nginx and ingress-nginx-internal controller Pods to reach the named http port. | `true`  |
+| `ciliumNetworkPolicy.allowNodeProbes`         | Allow host and remote-node entities to reach the named http port for probes.                     | `true`  |
+| `ciliumNetworkPolicy.extraIngress`            | Additional Cilium ingress rules for internal callers or monitoring.                              | `[]`    |
+| `ciliumNetworkPolicy.allowDNS`                | Allow CoreDNS on TCP and UDP port 53.                                                            | `true`  |
+| `ciliumNetworkPolicy.allowInternet`           | Allow public IPv4 and IPv6 destinations, excluding private and local ranges.                     | `true`  |
+| `ciliumNetworkPolicy.extraEgress`             | Additional Cilium egress rules for internal services.                                            | `[]`    |
 
 ## Synapse OIDC Config
 

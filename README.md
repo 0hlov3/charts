@@ -39,7 +39,34 @@ helm install RELEASE_NAME schoenwald/CHART_NAME --namespace NAMESPACE --create-n
 Replace the uppercase placeholders with a release name, chart name, and namespace.
 Read the chart README for required values before installation.
 
-### Example
+## Cilium network policies
+
+All charts can render a namespace-scoped `CiliumNetworkPolicy` for their application Pods. **The policy is opt-in in every chart** (`ciliumNetworkPolicy.enabled: false` by default), so installing a chart does not require Cilium.
+
+When enabled, ingress permits the two NGINX controller namespaces in this cluster and node probes on the application's named `http` port. Other callers, such as a monitoring Pod or an internal client, need an `extraIngress` rule. Egress permits CoreDNS on TCP/UDP 53 and public IPv4/IPv6 destinations. The public allow rule excludes RFC 1918, carrier-grade NAT, loopback, link-local, multicast, and IPv6 unique-local ranges. It does not grant access to other Cilium-managed Pods. Internal destinations need an `extraEgress` rule.
+
+For a chart that uses the shared PostgreSQL cluster, add an explicit endpoint rule before enabling it. For example, in the Etherpad values used by Argo CD:
+
+```yaml
+ciliumNetworkPolicy:
+  enabled: true
+  extraEgress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": shared-database
+            "cnpg.io/cluster": shared-database
+            "cnpg.io/instanceRole": primary
+      toPorts:
+        - ports:
+            - port: "5432"
+              protocol: TCP
+```
+
+`allowIngressControllers`, `allowNodeProbes`, `allowDNS`, and `allowInternet` default to `true` when the policy is enabled; set an unused rule to `false`. `extraIngress` and `extraEgress` accept additional Cilium rules. Check each application's callers and dependencies before enabling a policy. Existing Kubernetes or Cilium policies can add permissions, so review them together when deciding effective access. The enabled templates require Cilium and its `CiliumNetworkPolicy` CRD.
+
+For Yopass, enabling its metrics listener also allows Pods in `ciliumNetworkPolicy.metricsNamespace` to scrape the configured metrics port; the namespace defaults to `monitoring` and can be set to an empty string to disable that automatic rule. The Matrix Synapse policy excludes its signing-key Job, which needs Kubernetes API access before the homeserver starts.
+
+## Installation example
 
 Install Cinny in the `cinny` namespace:
 

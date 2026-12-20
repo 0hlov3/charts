@@ -4,6 +4,19 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "ciliumNetworkPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "allowIngressControllers": { "type": "boolean" },
+        "allowNodeProbes": { "type": "boolean" },
+        "extraIngress": { "type": "array", "items": { "type": "object" } },
+        "allowDNS": { "type": "boolean" },
+        "allowInternet": { "type": "boolean" },
+        "extraEgress": { "type": "array", "items": { "type": "object" } }
+      }
+    },
     "replicaCount": {
       "type": "integer",
       "minimum": 1

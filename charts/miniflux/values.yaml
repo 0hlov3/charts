@@ -197,3 +197,20 @@ volumeMounts: []
 nodeSelector: {}
 tolerations: []
 affinity: {}
+
+## @section Cilium network policy
+## @param ciliumNetworkPolicy.enabled Create a CiliumNetworkPolicy for this chart's application Pods. Requires Cilium and its CRD.
+## @param ciliumNetworkPolicy.allowIngressControllers Allow the ingress-nginx and ingress-nginx-internal controller Pods to reach the named http port.
+## @param ciliumNetworkPolicy.allowNodeProbes Allow host and remote-node entities to reach the named http port for probes.
+## @param ciliumNetworkPolicy.extraIngress [array] Additional Cilium ingress rules for internal callers or monitoring.
+## @param ciliumNetworkPolicy.allowDNS Allow CoreDNS on TCP and UDP port 53.
+## @param ciliumNetworkPolicy.allowInternet Allow public IPv4 and IPv6 destinations, excluding private and local ranges.
+## @param ciliumNetworkPolicy.extraEgress [array] Additional Cilium egress rules for internal services.
+ciliumNetworkPolicy:
+  enabled: false
+  allowIngressControllers: true
+  allowNodeProbes: true
+  extraIngress: []
+  allowDNS: true
+  allowInternet: true
+  extraEgress: []
