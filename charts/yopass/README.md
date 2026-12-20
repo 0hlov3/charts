@@ -170,7 +170,7 @@ securityContext:
 | `memcached.image`            | Memcached image configuration                                                                       |                 |
 | `memcached.image.registry`   | Memcached image registry                                                                            | `docker.io`     |
 | `memcached.image.repository` | Memcached image repository                                                                          | `memcached`     |
-| `memcached.image.tag`        | Memcached image tag (must be set, no `latest`)                                                      | `1.6.45-alpine` |
+| `memcached.image.tag`        | Memcached image tag (must be set, no `latest`)                                                      | `1.6.47-alpine` |
 | `memcached.image.pullPolicy` | Memcached image pull policy                                                                         | `IfNotPresent`  |
 | `memcached.resources`        | CPU/Memory resource requests/limits for Memcached (default limits/requests: cpu=100m, memory=100Mi) | `{}`            |
 
