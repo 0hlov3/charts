@@ -1990,6 +1990,22 @@ entries:
   etherpad:
   - apiVersion: v2
     appVersion: 3.3.30
+    created: "2026-12-20T14:16:39.691506038Z"
+    description: A Helm chart for Kubernetes to Deploy Etherpad.
+    digest: dc18b9d99957364bc60b16d8d295a7f6da79d1a53eda197ad90614d746b575b9
+    home: https://github.com/ether/etherpad
+    icon: https://etherpad.org/img/brand.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: etherpad
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/etherpad-0.6.0/etherpad-0.6.0.tgz
+    version: 0.6.0
+  - apiVersion: v2
+    appVersion: 3.3.30
     created: "2026-12-20T13:53:57.21842197Z"
     dependencies:
     - condition: postgresql.enabled
@@ -2451,6 +2467,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/etherpad-0.1.0/etherpad-0.1.0.tgz
     version: 0.1.0
   gotosocial:
+  - apiVersion: v2
+    appVersion: 0.22.6
+    created: "2026-12-20T14:16:39.899237142Z"
+    description: A Helm chart for Kubernetes to Deploy GoToSocial
+    digest: a3f85cd6f09c06dcdcfad1d04d2e28aaecbf3a320394c48f19264dde5b19c396
+    home: https://codeberg.org/superseriousbusiness/gotosocial
+    icon: https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: gotosocial
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/gotosocial-3.0.0/gotosocial-3.0.0.tgz
+    version: 3.0.0
   - apiVersion: v2
     appVersion: 0.22.6
     created: "2026-12-20T13:47:00.493062668Z"
@@ -8413,4 +8445,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-20T14:02:46.793311458Z"
+generated: "2026-12-20T14:16:39.900137595Z"
