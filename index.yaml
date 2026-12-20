@@ -3,6 +3,22 @@ entries:
   cinnyapp:
   - apiVersion: v2
     appVersion: v5.0.1
+    created: "2026-12-20T13:46:59.66437458Z"
+    description: A Helm chart for Kubernetes, to deploy cinnyapp.
+    digest: ddaba1f8aac4e0bd0a23e7b9a42d76553dd8b65f5c18ef24ab5669b22ecd9399
+    home: https://github.com/cinnyapp/cinny
+    icon: https://cinny.in/assets/cinny.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: cinnyapp
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/cinnyapp-1.1.0/cinnyapp-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
+    appVersion: v5.0.1
     created: "2026-12-08T21:12:18.985023626Z"
     description: A Helm chart for Kubernetes, to deploy cinnyapp.
     digest: 706d64cfa0441fe4b41f2617b42061cced58955261425ef6c201589d8cdc0e27
@@ -306,6 +322,27 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/cinnyapp-0.1.0/cinnyapp-0.1.0.tgz
     version: 0.1.0
   element-web:
+  - annotations:
+      artifacthub.io/alternativeName: element
+      artifacthub.io/category: skip-prediction
+      artifacthub.io/containsSecurityUpdates: "false"
+    apiVersion: v2
+    appVersion: v1.12.36
+    created: "2026-12-20T13:46:59.869914429Z"
+    description: 'Element (formerly known as Vector and Riot) is a Matrix web client
+      built using the Matrix React SDK. '
+    digest: 5459844c20c35e593516593aa817378d0b96999e165519c687417b00b2e1a3bc
+    home: https://github.com/element-hq/element-web
+    icon: https://raw.githubusercontent.com/element-hq/element-web/develop/apps/web/res/themes/element/img/logos/element-logo.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: element-web
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/element-web-0.5.0/element-web-0.5.0.tgz
+    version: 0.5.0
   - annotations:
       artifacthub.io/alternativeName: element
       artifacthub.io/category: skip-prediction
@@ -1575,6 +1612,22 @@ entries:
   elk-frontend:
   - apiVersion: v2
     appVersion: v1.0.1
+    created: "2026-12-20T13:47:00.053125649Z"
+    description: A Helm chart for Kubernetes to deploy Elk in Kubernetes.
+    digest: a0c909163436f781160af4f4b8ddcef4363f137e20d7f7387b5c072855fc8f4f
+    home: https://github.com/elk-zone/elk
+    icon: https://raw.githubusercontent.com/elk-zone/elk/main/public/logo.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: elk-frontend
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/elk-frontend-0.3.0/elk-frontend-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: v1.0.1
     created: "2026-08-10T06:26:54.767147438Z"
     description: A Helm chart for Kubernetes to deploy Elk in Kubernetes.
     digest: 9c15c96665475073414991805734f233adcb22cf61e084400b17a835d38658ec
@@ -1898,6 +1951,27 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/elk-frontend-0.1.1/elk-frontend-0.1.1.tgz
     version: 0.1.1
   etherpad:
+  - apiVersion: v2
+    appVersion: 3.3.22
+    created: "2026-12-20T13:47:00.274234861Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: ~12.1.6
+    description: A Helm chart for Kubernetes to Deploy Etherpad.
+    digest: 49845a994641fd9b5877bfbb5ccc01ad3d9d4ba14ba4e8576ecf5675e15b3c1f
+    home: https://github.com/ether/etherpad
+    icon: https://etherpad.org/img/brand.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: etherpad
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/etherpad-0.5.0/etherpad-0.5.0.tgz
+    version: 0.5.0
   - apiVersion: v2
     appVersion: 3.3.22
     created: "2026-11-23T20:23:58.629276494Z"
@@ -2319,6 +2393,27 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/etherpad-0.1.0/etherpad-0.1.0.tgz
     version: 0.1.0
   gotosocial:
+  - apiVersion: v2
+    appVersion: 0.22.6
+    created: "2026-12-20T13:47:00.493062668Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: https://charts.bitnami.com/bitnami
+      version: ~11.9.13
+    description: A Helm chart for Kubernetes to Deploy GoToSocial
+    digest: fdad6d1884039252790f5058d625836ffdd21c2510235edd65aa353d7ef83bd1
+    home: https://codeberg.org/superseriousbusiness/gotosocial
+    icon: https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: gotosocial
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/gotosocial-2.2.0/gotosocial-2.2.0.tgz
+    version: 2.2.0
   - apiVersion: v2
     appVersion: 0.22.6
     created: "2026-12-11T22:48:24.072333897Z"
@@ -3579,6 +3674,23 @@ entries:
   joplin-server:
   - apiVersion: v2
     appVersion: 3.7.6
+    created: "2026-12-20T13:47:00.718215614Z"
+    description: This server allows you to sync any Joplin client
+    digest: a5d37162572fbb47bf00c81e5d2821a7d8d1c19f1b2103d12729b58ff951693a
+    home: https://github.com/laurent22/joplin
+    icon: https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/LinuxIcons/256x256.png
+    kubeVersion: '>=1.23.0-0'
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: joplin-server
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/joplin-server-1.1.0/joplin-server-1.1.0.tgz
+    version: 1.1.0
+  - apiVersion: v2
+    appVersion: 3.7.6
     created: "2026-12-08T21:12:26.008093058Z"
     description: This server allows you to sync any Joplin client
     digest: 2a7d02294fd739cdc4bca4e4f498f6223d257e6d4f70ab8f23be3622e6b77e65
@@ -3961,6 +4073,33 @@ entries:
           url: https://github.com/PanSalut/Koffan#readme
     apiVersion: v2
     appVersion: v2.18.1
+    created: "2026-12-20T13:47:00.920898461Z"
+    description: A Helm chart for Kubernetes Koffan
+    digest: 199e49f178950fb30c2daf2bd8c75070482aa215aa32b9b770e203de1cadce77
+    home: https://github.com/PanSalut/Koffan
+    icon: https://raw.githubusercontent.com/PanSalut/Koffan/main/static/icon-512.png
+    keywords:
+    - koffan
+    - shopping-list
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: koffan
+    sources:
+    - https://github.com/PanSalut/Koffan
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/koffan-0.2.0/koffan-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      artifacthub.io/links: |
+        - name: Homepage
+          url: https://github.com/PanSalut/Koffan
+        - name: Documentation
+          url: https://github.com/PanSalut/Koffan#readme
+    apiVersion: v2
+    appVersion: v2.18.1
     created: "2026-12-08T21:12:34.3182308Z"
     description: A Helm chart for Kubernetes Koffan
     digest: fde895b32fdfa7489f0651f9a50ec2f5979d7835b975d4d608ad0cc585089d31
@@ -4215,6 +4354,26 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/koffan-0.1.1/koffan-0.1.1.tgz
     version: 0.1.1
   linkwarden:
+  - apiVersion: v2
+    appVersion: v2.17.0
+    created: "2026-12-20T13:47:01.122915145Z"
+    description: Linkwarden is a self-hosted, open-source collaborative bookmark manager
+      that preserves a snapshot of every saved page.
+    digest: 7ad19525f8d125b73910f470d1e7ca6994212aff871f1bcc22be2610d4879396
+    home: https://github.com/linkwarden/linkwarden
+    icon: https://docs.linkwarden.app/img/logo.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: linkwarden
+    sources:
+    - https://github.com/linkwarden/linkwarden
+    - https://docs.linkwarden.app/
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/linkwarden-1.2.0/linkwarden-1.2.0.tgz
+    version: 1.2.0
   - apiVersion: v2
     appVersion: v2.17.0
     created: "2026-11-23T20:39:02.464442194Z"
@@ -4711,6 +4870,37 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/linkwarden-0.1.0/linkwarden-0.1.0.tgz
     version: 0.1.0
   matrix-synapse:
+  - apiVersion: v2
+    appVersion: v1.166.0
+    created: "2026-12-20T13:47:01.289011137Z"
+    dependencies:
+    - condition: dragonfly.enabled
+      name: dragonfly
+      repository: oci://ghcr.io/dragonflydb/dragonfly/helm
+      version: v1.27.1
+    description: A Helm chart for deploying Matrix Synapse on Kubernetes
+    digest: ed5f351de8754279568c9ff317fc0f781a1e938ae3bb6b3f86ac289f913b8ef1
+    home: https://github.com/element-hq/synapse
+    icon: https://avatars.githubusercontent.com/u/13446337?s=48&v=4
+    keywords:
+    - matrix
+    - synapse
+    - chat
+    - helm
+    - kubernetes
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: matrix-synapse
+    sources:
+    - https://github.com/element-hq/synapse
+    - https://matrix.org
+    - https://www.dragonflydb.io
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/matrix-synapse-1.1.0/matrix-synapse-1.1.0.tgz
+    version: 1.1.0
   - apiVersion: v2
     appVersion: v1.166.0
     created: "2026-12-08T21:16:18.336503401Z"
@@ -6096,6 +6286,33 @@ entries:
           url: https://github.com/0hlov3/charts/tree/main/charts/miniflux
     apiVersion: v2
     appVersion: 2.3.6
+    created: "2026-12-20T13:47:01.487839558Z"
+    description: Miniflux is a minimalist and opinionated feed reader.
+    digest: fb8c6fdfa0515521d9b64814bde0ed460b570885b8f6ebcd530e93d5601e023f
+    home: https://github.com/miniflux/v2
+    icon: https://avatars.githubusercontent.com/u/10584991?s=48&v=4
+    keywords:
+    - miniflux
+    - rss
+    - news
+    - feed
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: miniflux
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/miniflux-0.3.0/miniflux-0.3.0.tgz
+    version: 0.3.0
+  - annotations:
+      artifacthub.io/links: |-
+        - name: App Source
+          url: https://github.com/miniflux/v2
+        - name: Chart Source
+          url: https://github.com/0hlov3/charts/tree/main/charts/miniflux
+    apiVersion: v2
+    appVersion: 2.3.6
     created: "2026-12-08T21:16:18.598606359Z"
     description: Miniflux is a minimalist and opinionated feed reader.
     digest: 18f167e8365adbc26e61eb8605d99bf200caec202b490fb544303331a1ddac6f
@@ -6386,6 +6603,27 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/miniflux-0.1.0/miniflux-0.1.0.tgz
     version: 0.1.0
   privatebin:
+  - apiVersion: v2
+    appVersion: 2.1.1
+    created: "2026-12-20T13:47:01.660673621Z"
+    description: PrivateBin is a minimalist, open source online pastebin where the
+      server has zero knowledge of pasted data.
+    digest: 5fc63e8f8880c84e12a1ee5166830caf5c98af8c154ff8c24ce34bcb5ddd9cbd
+    home: https://github.com/PrivateBin/PrivateBin
+    icon: https://privatebin.info/img/logo.png
+    keywords:
+    - paste
+    - pastebin
+    - self-destroy
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: privatebin
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/privatebin-0.3.0/privatebin-0.3.0.tgz
+    version: 0.3.0
   - apiVersion: v2
     appVersion: 2.1.1
     created: "2026-12-11T22:48:24.323896106Z"
@@ -6830,6 +7068,22 @@ entries:
   semaphore:
   - apiVersion: v2
     appVersion: v1.0.0
+    created: "2026-12-20T13:47:01.89528188Z"
+    description: A Helm chart for Kubernetes to deploy semaphore
+    digest: 2eb318276bc142afbd71af7e5fd551cc06c56374f6165350b98b98d6d3d57a49
+    home: https://github.com/NickColley/semaphore
+    icon: https://user-images.githubusercontent.com/2445413/213867232-8bd90121-8812-446e-8c2f-d4000388d449.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: semaphore
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/semaphore-0.2.0/semaphore-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: v1.0.0
     created: "2025-01-10T11:57:27.789115909Z"
     description: A Helm chart for Kubernetes to deploy semaphore
     digest: 61c59cbaf585a50e7c586368eed61741a3a2840a5aaedfbc4eeb315b3ca8c303
@@ -6861,6 +7115,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/semaphore-0.1.2/semaphore-0.1.2.tgz
     version: 0.1.2
   synapse-admin:
+  - apiVersion: v2
+    appVersion: 0.11.4
+    created: "2026-12-20T13:47:02.081590079Z"
+    description: A Helm chart for Kubernetes to deploy awesometechnologies synapse-admin.
+    digest: e0aa90371518b7d0ff33122b0bf70948f743fc970aa4640ff8b22df01e184d25
+    home: https://github.com/Awesome-Technologies/synapse-admin
+    icon: https://avatars.githubusercontent.com/u/37705501
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: synapse-admin
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/synapse-admin-1.1.0/synapse-admin-1.1.0.tgz
+    version: 1.1.0
   - apiVersion: v2
     appVersion: 0.11.4
     created: "2026-03-16T04:59:48.066843922Z"
@@ -6960,6 +7230,22 @@ entries:
   thelounge:
   - apiVersion: v2
     appVersion: 4.5.2
+    created: "2026-12-20T13:47:02.338656717Z"
+    description: A Helm chart for Kubernetes
+    digest: 8cbe6416940fa588a53c75f147730f21cdf32a169bed92c2d2b2827c83e09e11
+    home: https://github.com/thelounge/thelounge
+    icon: https://raw.githubusercontent.com/thelounge/thelounge/master/client/img/logo-vertical-transparent-bg.svg?sanitize=true
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: thelounge
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/thelounge-0.2.0/thelounge-0.2.0.tgz
+    version: 0.2.0
+  - apiVersion: v2
+    appVersion: 4.5.2
     created: "2026-10-25T19:31:37.78286695Z"
     description: A Helm chart for Kubernetes
     digest: 0aa9cea8a169f484a457be0f9550301b236eeda58a361368caee5c77306e96dc
@@ -7019,6 +7305,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/thelounge-0.1.0/thelounge-0.1.0.tgz
     version: 0.1.0
   uptime-kuma:
+  - apiVersion: v2
+    appVersion: 2.5.13
+    created: "2026-12-20T13:47:02.554848593Z"
+    description: A Helm chart for Kubernetes to Deploy uptime-kuma.
+    digest: 5a1b5d6eedbd15a50cfb5dd8802166fc1a1d39be212302899476c8b0dc91ec42
+    home: https://github.com/louislam/uptime-kuma
+    icon: https://github.com/louislam/uptime-kuma/raw/master/public/icon.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/uptime-kuma-1.1.0/uptime-kuma-1.1.0.tgz
+    version: 1.1.0
   - apiVersion: v2
     appVersion: 2.5.13
     created: "2026-12-08T21:01:31.024376366Z"
@@ -7436,6 +7738,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/uptime-kuma-0.1.0/uptime-kuma-0.1.0.tgz
     version: 0.1.0
   yopass:
+  - apiVersion: v2
+    appVersion: 17.0.0
+    created: "2026-12-20T13:47:02.747332988Z"
+    description: A Helm chart for Kubernetes to Deploy Yopass
+    digest: 06cada7b212c7669147524d62561c72fd5e32c8edc501965a5946658073b6594
+    home: https://github.com/jhaals/yopass
+    icon: https://user-images.githubusercontent.com/37777956/59544367-0867aa80-8f09-11e9-8d6a-02008e1bccc7.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: yopass
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/yopass-1.2.0/yopass-1.2.0.tgz
+    version: 1.2.0
   - apiVersion: v2
     appVersion: 17.0.0
     created: "2026-12-08T21:15:05.81368567Z"
@@ -7916,4 +8234,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-11T22:48:24.324787931Z"
+generated: "2026-12-20T13:47:02.74926214Z"
