@@ -440,7 +440,7 @@
           "additionalProperties": false,
           "properties": {
             "enabled": { "type": "boolean", "description": "Run a Job that generates the signing key if it does not exist." },
-            "storeSecretImage": { "$ref": "#/$defs/image", "description": "kubectl image used to store the key in a Secret (needs sh)." }
+            "storeSecretImage": { "type": "object", "description": "Deprecated since chart 1.2.0 and ignored: the Job now stores the key with the Synapse image. Accepted so existing overrides keep validating." }
           }
         },
         "existingSecret": { "type": "string", "description": "Existing Secret holding the signing key. Cannot be combined with job.enabled." },

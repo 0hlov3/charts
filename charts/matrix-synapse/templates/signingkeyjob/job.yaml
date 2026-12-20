@@ -19,7 +19,7 @@ spec:
       labels:
         {{- include "matrix-synapse.signingKeylabels" . | nindent 8 }}
     spec:
-      containers:
+      initContainers:
         - command:
             - sh
             - -c
@@ -38,18 +38,17 @@ spec:
           volumeMounts:
             - mountPath: /synapse/keys
               name: synapse-keys
+      containers:
+        # Runs in the Synapse image and calls the Kubernetes API with the
+        # Python standard library, so no separate kubectl image is needed.
         - command:
-            - sh
-            - -c
-            - |
-              printf "Checking rights to update secret... "
-              kubectl auth can-i update secret/${SECRET_NAME}
-              /scripts/signingkey.sh
+            - python3
+            - /scripts/signingkey.py
           env:
             - name: SECRET_NAME
               value: {{ $name }}
-          image: "{{ .Values.signingkey.job.storeSecretImage.registry }}/{{ .Values.signingkey.job.storeSecretImage.repository }}:{{ .Values.signingkey.job.storeSecretImage.tag }}"
-          imagePullPolicy: {{ .Values.signingkey.job.storeSecretImage.pullPolicy }}
+          image: "{{ .Values.image.registry}}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           name: signing-key-upload
           resources:
             {{- toYaml .Values.signingkey.resources | nindent 12 }}
@@ -66,7 +65,7 @@ spec:
         - name: scripts
           configMap:
             name: {{ $name }}-scripts
-            defaultMode: 0755
+            defaultMode: 0444
         - name: synapse-keys
           emptyDir: {}
   parallelism: 1

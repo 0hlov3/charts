@@ -10,6 +10,19 @@ This chart was refactored after earlier releases. Compare your existing values
 with `values.yaml` and back up the database, media, and signing key before
 upgrading. Keep `config.server.server_name` unchanged for an existing server.
 
+## Upgrade to chart 1.2.0
+
+The signing key Job no longer uses the `bitnami/kubectl:latest` image. Bitnami
+stopped publishing free images, and the official kubectl images have no shell.
+The Job now runs both steps in the Synapse image: an init container generates
+the key, and the main container stores it in the chart's Secret through the
+Kubernetes API, using the Python standard library and the Job's service
+account. As before, an existing key in the Secret is never replaced.
+
+`signingkey.job.storeSecretImage.*` is ignored. Remove it from your values. It
+is still accepted, so existing values files keep working. Releases that use
+`signingkey.existingSecret` are not affected.
+
 ## Features
 
 - Flexible database configurations: Supports both SQLite and external PostgreSQL.
@@ -267,16 +280,12 @@ spec:
 
 ### Synapse signing Key config
 
-| Name                                         | Description                                                   | Value             |
-| -------------------------------------------- | ------------------------------------------------------------- | ----------------- |
-| `signingkey.job.enabled`                     | Enables the signinkeyjob to create a SigningKey if nor exists | `false`           |
-| `signingkey.job.storeSecretImage.registry`   | The Kubectl Image Registry to for storing the singinKey       | `docker.io`       |
-| `signingkey.job.storeSecretImage.repository` | The Kubectl Image Rposiory to for storing the singinKey       | `bitnami/kubectl` |
-| `signingkey.job.storeSecretImage.tag`        | The Kubectl Image Tag to for storing the singinKey            | `latest`          |
-| `signingkey.job.storeSecretImage.pullPolicy` | The Kubectl Image pullPolicy                                  | `IfNotPresent`    |
-| `signingkey.existingSecret`                  | The Secret of the SinginKey if Exists                         | `""`              |
-| `signingkey.existingSecretKey`               | The Secret Key of the SinginKey where the key is stored       | `""`              |
-| `signingkey.resources`                       | Resources of the SigningKeyJob Containers                     | `{}`              |
+| Name                           | Description                                                                                                                                               | Value   |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `signingkey.job.enabled`       | Run a Job that generates a signing key and stores it in the chart's Secret if that Secret holds no key yet. The Job uses the Synapse image for both steps | `false` |
+| `signingkey.existingSecret`    | The Secret of the SinginKey if Exists                                                                                                                     | `""`    |
+| `signingkey.existingSecretKey` | The Secret Key of the SinginKey where the key is stored                                                                                                   | `""`    |
+| `signingkey.resources`         | Resources of the SigningKeyJob Containers                                                                                                                 | `{}`    |
 
 ### Cilium network policy
 

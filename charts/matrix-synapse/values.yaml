@@ -416,18 +416,8 @@ affinity: {}
 ###############################################################
 signingkey:
   job:
-    ## @param signingkey.job.enabled Enables the signinkeyjob to create a SigningKey if nor exists
+    ## @param signingkey.job.enabled Run a Job that generates a signing key and stores it in the chart's Secret if that Secret holds no key yet. The Job uses the Synapse image for both steps
     enabled: false
-    storeSecretImage:
-      ## @param signingkey.job.storeSecretImage.registry The Kubectl Image Registry to for storing the singinKey
-      registry: docker.io
-      ## @param signingkey.job.storeSecretImage.repository The Kubectl Image Rposiory to for storing the singinKey
-      ## Chainguard image does not work, cause of missing sh
-      repository: bitnami/kubectl
-      ## @param signingkey.job.storeSecretImage.tag The Kubectl Image Tag to for storing the singinKey
-      tag: latest
-      ## @param signingkey.job.storeSecretImage.pullPolicy The Kubectl Image pullPolicy
-      pullPolicy: IfNotPresent
   ## @param signingkey.existingSecret The Secret of the SinginKey if Exists
   existingSecret: ""
   ## @param signingkey.existingSecretKey The Secret Key of the SinginKey where the key is stored

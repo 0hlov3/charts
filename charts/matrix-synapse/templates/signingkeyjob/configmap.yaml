@@ -11,5 +11,5 @@ metadata:
   labels:
     {{- include "matrix-synapse.signingKeylabels" . | nindent 4 }}
 data:
-{{ (.Files.Glob "scripts/*.sh").AsConfig | indent 2 }}
+{{ (.Files.Glob "scripts/signingkey.py").AsConfig | indent 2 }}
 {{- end }}
