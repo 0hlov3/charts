@@ -9,7 +9,19 @@ Deploy [Linkwarden](https://github.com/linkwarden/linkwarden), a self-hosted col
 
 ## Upgrade to Linkwarden 2.18.0
 
-Linkwarden now limits sign-in attempts per client address (3 attempts every 10 seconds per sign-in path). It reads the address from `X-Forwarded-For`, and only when that header holds a single address; otherwise all clients share one count. Ingress controllers that clients reach directly usually send a single address. If a load balancer or CDN sits in front of the Ingress, configure the controller to resolve the real client address (for ingress-nginx, `use-forwarded-headers` or the real IP settings), or users may see "Too many attempts". As a last resort, turn the limits off:
+Linkwarden 2.18.0 limits sign-in attempts to 3 every 10 seconds per client address and sign-in path. It reads the client address from `X-Forwarded-For` and uses it only when the header holds a single address. Otherwise all clients share one count.
+
+ingress-nginx sends the address of the connecting peer as a single value. If a load balancer or CDN sits in front of the controller, that address is the load balancer's, so all users share one count and may see "Too many attempts". Configure ingress-nginx to take the client address from the trusted proxy:
+
+| ConfigMap key                | Value                                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| `use-forwarded-headers`      | `"true"`, or set `use-proxy-protocol: "true"` if the load balancer sends PROXY protocol |
+| `proxy-real-ip-cidr`         | Address ranges of the load balancer or CDN                                               |
+| `compute-full-forwarded-for` | `"false"` (default), so Linkwarden receives a single address                             |
+
+Do not keep the default `proxy-real-ip-cidr` of `0.0.0.0/0` with these settings. It accepts `X-Forwarded-For` from any client, so an attacker can send a new address on every attempt and avoid the limit.
+
+To turn the limits off:
 
 ```yaml
 extraEnv:
@@ -17,7 +29,7 @@ extraEnv:
     value: "true"
 ```
 
-Keep the Service internal: a client that reaches port 3000 directly can send its own `X-Forwarded-For` and get around the limits. See the [release notes](https://github.com/linkwarden/linkwarden/releases/tag/v2.18.0) and the [reverse proxy docs](https://docs.linkwarden.app/self-hosting/reverse-proxy).
+Keep `service.type` at `ClusterIP`. A client that reaches port 3000 directly can set its own `X-Forwarded-For`. See the [release notes](https://github.com/linkwarden/linkwarden/releases/tag/v2.18.0) and the [reverse proxy docs](https://docs.linkwarden.app/self-hosting/reverse-proxy).
 
 ## Installation
 
