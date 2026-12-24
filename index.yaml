@@ -2485,6 +2485,22 @@ entries:
   gotosocial:
   - apiVersion: v2
     appVersion: 0.22.6
+    created: "2026-12-24T15:10:23.134717716Z"
+    description: A Helm chart for Kubernetes to Deploy GoToSocial
+    digest: da876de73e865ed2ae37d06ac6afd2fa08c9a6d1fc646e0ee5d8670459263084
+    home: https://codeberg.org/superseriousbusiness/gotosocial
+    icon: https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: gotosocial
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/gotosocial-3.1.1/gotosocial-3.1.1.tgz
+    version: 3.1.1
+  - apiVersion: v2
+    appVersion: 0.22.6
     created: "2026-12-24T14:55:38.147001458Z"
     description: A Helm chart for Kubernetes to Deploy GoToSocial
     digest: 3f6098eebf1ee9135cfb1ddabaa48a6812e7a79476224d3c6402a42324e43e50
@@ -8684,4 +8700,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T14:55:38.69849343Z"
+generated: "2026-12-24T15:10:24.006252659Z"
