@@ -3812,6 +3812,23 @@ entries:
   joplin-server:
   - apiVersion: v2
     appVersion: 3.8.1
+    created: "2026-12-24T15:20:43.79530014Z"
+    description: This server allows you to sync any Joplin client
+    digest: 9bea470a1ff4b979e8baf1fee308137619d490318ffdac8cfbc52bfe1635a7ad
+    home: https://github.com/laurent22/joplin
+    icon: https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/LinuxIcons/256x256.png
+    kubeVersion: '>=1.23.0-0'
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: joplin-server
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/joplin-server-1.2.0/joplin-server-1.2.0.tgz
+    version: 1.2.0
+  - apiVersion: v2
+    appVersion: 3.8.1
     created: "2026-12-24T14:33:15.156466253Z"
     description: This server allows you to sync any Joplin client
     digest: 5eac7a15c45fa29836fde329e7abcc2c300325d4a949aadf5c5ef47cf555c4a7
@@ -4237,6 +4254,33 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/joplin-server-0.1.7/joplin-server-0.1.7.tgz
     version: 0.1.7
   koffan:
+  - annotations:
+      artifacthub.io/links: |
+        - name: Homepage
+          url: https://github.com/PanSalut/Koffan
+        - name: Documentation
+          url: https://github.com/PanSalut/Koffan#readme
+    apiVersion: v2
+    appVersion: v2.21.0
+    created: "2026-12-24T15:20:44.041748181Z"
+    description: A Helm chart for Kubernetes Koffan
+    digest: e400c9b8e848e148e47aa298a321bae770a1eef749fe7cc3ddd1a74e0c83f2d4
+    home: https://github.com/PanSalut/Koffan
+    icon: https://raw.githubusercontent.com/PanSalut/Koffan/main/static/icon-512.png
+    keywords:
+    - koffan
+    - shopping-list
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: koffan
+    sources:
+    - https://github.com/PanSalut/Koffan
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/koffan-0.4.0/koffan-0.4.0.tgz
+    version: 0.4.0
   - annotations:
       artifacthub.io/links: |
         - name: Homepage
@@ -7664,6 +7708,22 @@ entries:
   thelounge:
   - apiVersion: v2
     appVersion: 4.5.2
+    created: "2026-12-24T15:20:44.274053828Z"
+    description: A Helm chart for Kubernetes
+    digest: a204316b8fdf90aec1c87af8697ec40d1f061948ae51ccf78504c488ad092437
+    home: https://github.com/thelounge/thelounge
+    icon: https://raw.githubusercontent.com/thelounge/thelounge/master/client/img/logo-vertical-transparent-bg.svg?sanitize=true
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: thelounge
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/thelounge-0.4.0/thelounge-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
+    appVersion: 4.5.2
     created: "2026-12-24T14:55:38.69773417Z"
     description: A Helm chart for Kubernetes
     digest: 397e34e0e88fcfd94ba80691f06af8dbe47aa7b53f78014febd57aecb8f8b4e2
@@ -7755,6 +7815,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/thelounge-0.1.0/thelounge-0.1.0.tgz
     version: 0.1.0
   uptime-kuma:
+  - apiVersion: v2
+    appVersion: 2.5.13
+    created: "2026-12-24T15:20:44.504487564Z"
+    description: A Helm chart for Kubernetes to Deploy uptime-kuma.
+    digest: 2cb54804a5b5e4ed1cb0a13e32bc2603cd05b9d96149484bdfe92c7caacc6ff8
+    home: https://github.com/louislam/uptime-kuma
+    icon: https://github.com/louislam/uptime-kuma/raw/master/public/icon.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: uptime-kuma
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/uptime-kuma-1.2.0/uptime-kuma-1.2.0.tgz
+    version: 1.2.0
   - apiVersion: v2
     appVersion: 2.5.13
     created: "2026-12-20T13:47:02.554848593Z"
@@ -8700,4 +8776,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T15:10:24.006252659Z"
+generated: "2026-12-24T15:20:44.506303249Z"
