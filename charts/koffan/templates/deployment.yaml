@@ -9,6 +9,8 @@ spec:
   {{- if and (not .Values.auth.createSecret) (not .Values.auth.existingSecret.name) }}
   {{- fail "auth.existingSecret.name must be set when auth.createSecret is false" }}
   {{- end }}
+  strategy:
+    {{- toYaml .Values.strategy | nindent 4 }}
   selector:
     matchLabels:
       {{- include "koffan.selectorLabels" . | nindent 6 }}
