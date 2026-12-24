@@ -127,6 +127,15 @@
       "minimum": 0,
       "description": "Number of Uptime Kuma replicas. Keep at 1: Uptime Kuma uses a local SQLite database and does not support multiple instances."
     },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deployment strategy. Recreate stops the old Pod before starting the new one, so a ReadWriteOnce volume can move to another node.",
+      "properties": {
+        "type": { "type": "string", "enum": ["Recreate", "RollingUpdate"] },
+        "rollingUpdate": { "type": "object", "description": "maxSurge and maxUnavailable, used with RollingUpdate." }
+      }
+    },
     "podAnnotations": { "type": "object", "description": "Annotations to add to the Pod metadata." },
     "podSecurityContext": { "type": "object", "description": "Pod-level security context (e.g., fsGroup)." },
     "securityContext": { "type": "object", "description": "Container-level security context (capabilities, runAs*, readOnlyRootFilesystem, etc.)." },

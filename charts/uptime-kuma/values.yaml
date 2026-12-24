@@ -39,6 +39,9 @@ serviceAccount:
 ## @section Deployment & Pod parameters
 ## @param replicaCount Number of replicas for the Uptime Kuma Deployment
 replicaCount: 1
+## @param strategy.type Deployment strategy type. Keep Recreate with a ReadWriteOnce volume.
+strategy:
+  type: Recreate
 ## @param podAnnotations [object] Additional annotations to add to the Pod
 podAnnotations: {}
 ## @param podSecurityContext [object] Pod-level security context (e.g. fsGroup)

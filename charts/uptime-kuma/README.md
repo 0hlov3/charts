@@ -10,6 +10,10 @@ Deploy [Uptime Kuma](https://github.com/louislam/uptime-kuma)—a self-hosted mo
 
 This chart creates a `Deployment`, `Service`, optional `Ingress`(es), and an optional `PersistentVolumeClaim` for data.
 
+## Upgrade to chart 1.2.0
+
+The Deployment now uses the `Recreate` strategy by default. Kubernetes stops the old Pod before it starts the new one, so the ReadWriteOnce volume can move to another node, and the application is briefly unavailable during each update. Before this version, a rolling update could hang when the new Pod was scheduled on a different node. Set `strategy.type: RollingUpdate` only with a ReadWriteMany volume or without persistence.
+
 ## Upgrade note (0.3.0 -> 1.0.0)
 When upgrading from v1 to v2, the data migration can take time and the app may not respond during the process. To avoid restarts mid-migration, temporarily disable probes:
 ```yaml
@@ -54,12 +58,13 @@ Re-enable them after the migration completes.
 
 ### Deployment & Pod parameters
 
-| Name                 | Description                                                               | Value |
-| -------------------- | ------------------------------------------------------------------------- | ----- |
-| `replicaCount`       | Number of replicas for the Uptime Kuma Deployment                         | `1`   |
-| `podAnnotations`     | Additional annotations to add to the Pod                                  | `{}`  |
-| `podSecurityContext` | Pod-level security context (e.g. fsGroup)                                 | `{}`  |
-| `securityContext`    | Container-level security context (e.g. runAsUser, readOnlyRootFilesystem) | `{}`  |
+| Name                 | Description                                                               | Value      |
+| -------------------- | ------------------------------------------------------------------------- | ---------- |
+| `replicaCount`       | Number of replicas for the Uptime Kuma Deployment                         | `1`        |
+| `strategy.type`      | Deployment strategy type. Keep Recreate with a ReadWriteOnce volume.      | `Recreate` |
+| `podAnnotations`     | Additional annotations to add to the Pod                                  | `{}`       |
+| `podSecurityContext` | Pod-level security context (e.g. fsGroup)                                 | `{}`       |
+| `securityContext`    | Container-level security context (e.g. runAsUser, readOnlyRootFilesystem) | `{}`       |
 
 ### Liveness probe parameters
 
