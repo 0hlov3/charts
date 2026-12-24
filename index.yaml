@@ -3764,6 +3764,23 @@ entries:
   joplin-server:
   - apiVersion: v2
     appVersion: 3.8.1
+    created: "2026-12-24T14:33:15.156466253Z"
+    description: This server allows you to sync any Joplin client
+    digest: 5eac7a15c45fa29836fde329e7abcc2c300325d4a949aadf5c5ef47cf555c4a7
+    home: https://github.com/laurent22/joplin
+    icon: https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/LinuxIcons/256x256.png
+    kubeVersion: '>=1.23.0-0'
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: joplin-server
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/joplin-server-1.1.2/joplin-server-1.1.2.tgz
+    version: 1.1.2
+  - apiVersion: v2
+    appVersion: 3.8.1
     created: "2026-12-24T14:19:35.287088121Z"
     description: This server allows you to sync any Joplin client
     digest: 3aaa94d606d8ea168f710c682efa8f3934793b37f4924bf92b15a77266deb3ec
@@ -4488,6 +4505,26 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/koffan-0.1.1/koffan-0.1.1.tgz
     version: 0.1.1
   linkwarden:
+  - apiVersion: v2
+    appVersion: v2.18.0
+    created: "2026-12-24T14:33:15.349281653Z"
+    description: Linkwarden is a self-hosted, open-source collaborative bookmark manager
+      that preserves a snapshot of every saved page.
+    digest: 9731701827971bb28410a5cc375fb7c1cec9091c6447fbe9bca963ce4bbf0bbc
+    home: https://github.com/linkwarden/linkwarden
+    icon: https://docs.linkwarden.app/img/logo.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: linkwarden
+    sources:
+    - https://github.com/linkwarden/linkwarden
+    - https://docs.linkwarden.app/
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/linkwarden-1.2.2/linkwarden-1.2.2.tgz
+    version: 1.2.2
   - apiVersion: v2
     appVersion: v2.18.0
     created: "2026-12-24T14:19:35.507056498Z"
@@ -8540,4 +8577,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T14:19:35.687121455Z"
+generated: "2026-12-24T14:33:15.350062324Z"
