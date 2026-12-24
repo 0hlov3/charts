@@ -1649,6 +1649,22 @@ entries:
   elk-frontend:
   - apiVersion: v2
     appVersion: v1.0.1
+    created: "2026-12-24T14:55:37.982412087Z"
+    description: A Helm chart for Kubernetes to deploy Elk in Kubernetes.
+    digest: c6180c2dcd38f65976ec383245b52e7a7bd63bcc97aed6398b9fd898297d7a4e
+    home: https://github.com/elk-zone/elk
+    icon: https://raw.githubusercontent.com/elk-zone/elk/main/public/logo.svg
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: elk-frontend
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/elk-frontend-0.4.0/elk-frontend-0.4.0.tgz
+    version: 0.4.0
+  - apiVersion: v2
+    appVersion: v1.0.1
     created: "2026-12-20T13:47:00.053125649Z"
     description: A Helm chart for Kubernetes to deploy Elk in Kubernetes.
     digest: a0c909163436f781160af4f4b8ddcef4363f137e20d7f7387b5c072855fc8f4f
@@ -2467,6 +2483,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/etherpad-0.1.0/etherpad-0.1.0.tgz
     version: 0.1.0
   gotosocial:
+  - apiVersion: v2
+    appVersion: 0.22.6
+    created: "2026-12-24T14:55:38.147001458Z"
+    description: A Helm chart for Kubernetes to Deploy GoToSocial
+    digest: 3f6098eebf1ee9135cfb1ddabaa48a6812e7a79476224d3c6402a42324e43e50
+    home: https://codeberg.org/superseriousbusiness/gotosocial
+    icon: https://codeberg.org/superseriousbusiness/gotosocial/raw/branch/main/docs/overrides/public/sloth.webp
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: gotosocial
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/gotosocial-3.1.0/gotosocial-3.1.0.tgz
+    version: 3.1.0
   - apiVersion: v2
     appVersion: 0.22.6
     created: "2026-12-20T14:16:39.899237142Z"
@@ -4189,6 +4221,33 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/joplin-server-0.1.7/joplin-server-0.1.7.tgz
     version: 0.1.7
   koffan:
+  - annotations:
+      artifacthub.io/links: |
+        - name: Homepage
+          url: https://github.com/PanSalut/Koffan
+        - name: Documentation
+          url: https://github.com/PanSalut/Koffan#readme
+    apiVersion: v2
+    appVersion: v2.21.0
+    created: "2026-12-24T14:55:38.28195042Z"
+    description: A Helm chart for Kubernetes Koffan
+    digest: 8411ec9337f265b9486885b4794c6431e106266e69caca97abd1bae9e37f5c7d
+    home: https://github.com/PanSalut/Koffan
+    icon: https://raw.githubusercontent.com/PanSalut/Koffan/main/static/icon-512.png
+    keywords:
+    - koffan
+    - shopping-list
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: koffan
+    sources:
+    - https://github.com/PanSalut/Koffan
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/koffan-0.3.0/koffan-0.3.0.tgz
+    version: 0.3.0
   - annotations:
       artifacthub.io/links: |
         - name: Homepage
@@ -7379,6 +7438,22 @@ entries:
   semaphore:
   - apiVersion: v2
     appVersion: v1.0.0
+    created: "2026-12-24T14:55:38.425904423Z"
+    description: A Helm chart for Kubernetes to deploy semaphore
+    digest: 2d735b15ea7e2fa9f5536db9590e5d5d454846f5f631ac126d8c0d2cfcbaaa83
+    home: https://github.com/NickColley/semaphore
+    icon: https://user-images.githubusercontent.com/2445413/213867232-8bd90121-8812-446e-8c2f-d4000388d449.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: semaphore
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/semaphore-0.3.0/semaphore-0.3.0.tgz
+    version: 0.3.0
+  - apiVersion: v2
+    appVersion: v1.0.0
     created: "2026-12-20T13:47:01.89528188Z"
     description: A Helm chart for Kubernetes to deploy semaphore
     digest: 2eb318276bc142afbd71af7e5fd551cc06c56374f6165350b98b98d6d3d57a49
@@ -7426,6 +7501,22 @@ entries:
     - https://github.com/fSocietySocial/charts/releases/download/semaphore-0.1.2/semaphore-0.1.2.tgz
     version: 0.1.2
   synapse-admin:
+  - apiVersion: v2
+    appVersion: 0.11.6
+    created: "2026-12-24T14:55:38.556303287Z"
+    description: A Helm chart for Kubernetes to deploy awesometechnologies synapse-admin.
+    digest: 1750f759b6a0b3116c410e750839ba5e87a2cfe62f3ca00ab2ee29346f9a4934
+    home: https://github.com/Awesome-Technologies/synapse-admin
+    icon: https://avatars.githubusercontent.com/u/37705501
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: synapse-admin
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/synapse-admin-1.2.0/synapse-admin-1.2.0.tgz
+    version: 1.2.0
   - apiVersion: v2
     appVersion: 0.11.6
     created: "2026-12-20T13:53:57.719371721Z"
@@ -7555,6 +7646,22 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/synapse-admin-0.1.0/synapse-admin-0.1.0.tgz
     version: 0.1.0
   thelounge:
+  - apiVersion: v2
+    appVersion: 4.5.2
+    created: "2026-12-24T14:55:38.69773417Z"
+    description: A Helm chart for Kubernetes
+    digest: 397e34e0e88fcfd94ba80691f06af8dbe47aa7b53f78014febd57aecb8f8b4e2
+    home: https://github.com/thelounge/thelounge
+    icon: https://raw.githubusercontent.com/thelounge/thelounge/master/client/img/logo-vertical-transparent-bg.svg?sanitize=true
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: thelounge
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/thelounge-0.3.0/thelounge-0.3.0.tgz
+    version: 0.3.0
   - apiVersion: v2
     appVersion: 4.5.2
     created: "2026-12-20T13:47:02.338656717Z"
@@ -8577,4 +8684,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-24T14:33:15.350062324Z"
+generated: "2026-12-24T14:55:38.69849343Z"
