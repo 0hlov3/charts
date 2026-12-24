@@ -2,6 +2,9 @@
 
 ## @param replicaCount Number of Joplin Server replicas
 replicaCount: 1
+## @param strategy.type Deployment strategy type. Keep Recreate with a ReadWriteOnce volume.
+strategy:
+  type: Recreate
 
 ## @section Image parameters
 

@@ -4,6 +4,10 @@
 > The Bitnami PostgreSQL sub-chart has been removed and the values schema was restructured.
 > See the migration note below before proceeding.
 
+## Upgrade to chart 1.2.0
+
+The Deployment now uses the `Recreate` strategy by default. Kubernetes stops the old Pod before it starts the new one, so the ReadWriteOnce volume can move to another node, and the application is briefly unavailable during each update. Before this version, a rolling update could hang when the new Pod was scheduled on a different node. Set `strategy.type: RollingUpdate` only with a ReadWriteMany volume or without persistence.
+
 ## Upgrade to Joplin Server 3.8.1
 
 Joplin Server 3.8.1 emails users when a new app or browser signs in to their account, if `joplin.mailer.enabled` is set. It also fixes a bug where leaving a share could delete the shared items for all members. No values changes are needed. Back up the database before upgrading. See the [server changelog](https://joplinapp.org/help/about/changelog/server/).
@@ -150,9 +154,10 @@ There is no in-place upgrade path between chart versions `< 1.0.0` and `>= 1.0.0
 
 ### Global parameters
 
-| Name           | Description                      | Value |
-| -------------- | -------------------------------- | ----- |
-| `replicaCount` | Number of Joplin Server replicas | `1`   |
+| Name            | Description                                                          | Value      |
+| --------------- | -------------------------------------------------------------------- | ---------- |
+| `replicaCount`  | Number of Joplin Server replicas                                     | `1`        |
+| `strategy.type` | Deployment strategy type. Keep Recreate with a ReadWriteOnce volume. | `Recreate` |
 
 ### Image parameters
 
