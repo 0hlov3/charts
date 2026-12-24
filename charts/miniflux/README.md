@@ -27,6 +27,10 @@ kubectl --namespace miniflux rollout status deployment/miniflux
 kubectl --namespace miniflux logs deployment/miniflux
 ```
 
+## Upgrade to Miniflux 2.3.7
+
+API endpoints that take a JSON body now require the `Content-Type: application/json` header and return `415` without it; update your own scripts if they omit it (the official Go and Python clients already send it). Gotify notifications are now enabled per feed: existing feeds keep notifying, new feeds must be enabled. Usernames can no longer be changed while `AUTH_PROXY_HEADER` is set. See the [release notes](https://github.com/miniflux/v2/releases/tag/2.3.7).
+
 ## Upgrade to Miniflux 2.3.6
 
 Existing API keys remain valid, but keys are no longer retrievable after creation. Request bodies default to a 15 MiB limit; for larger OPML imports, set `HTTP_SERVER_MAX_BODY_SIZE` through `extraEnv`. API validation and some error responses are stricter. Back up the database before upgrading; this chart enables startup migrations by default. See the [release notes](https://github.com/miniflux/v2/releases/tag/2.3.6).
