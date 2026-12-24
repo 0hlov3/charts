@@ -29,6 +29,14 @@ Check the deployment after installation or upgrade:
 kubectl --namespace synapse-admin rollout status deployment/synapse-admin
 ```
 
+## Upgrade to chart 1.2.0
+
+The chart now validates values against `values.schema.json`. Helm rejects unknown keys and wrong types instead of ignoring them, so a misspelled key or a key the chart does not use makes `helm install` and `helm upgrade` fail. Render your values before upgrading to find them:
+
+```shell
+helm template synapse-admin schoenwald/synapse-admin --version 1.2.0 -f values.yaml > /dev/null
+```
+
 ## Parameters
 
 ### Image parameters
