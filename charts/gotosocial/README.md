@@ -77,7 +77,7 @@ The chart now validates values against `values.schema.json`. Helm rejects unknow
 helm template gotosocial schoenwald/gotosocial --version 3.1.0 -f values.yaml > /dev/null
 ```
 
-`gotosocial.config.smtp.port` must be a quoted string, such as `"587"`. A number already failed to render before this version. Keys left under `postgresql` from chart 2.x are still accepted.
+In chart 3.1.0, `gotosocial.config.smtp.port` must be a quoted string, such as `"587"`. Chart 3.1.1 also accepts a number. Keys left under `postgresql` from chart 2.x are still accepted.
 
 ## Upgrade to chart 3.0.0
 

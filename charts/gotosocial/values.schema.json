@@ -235,7 +235,7 @@
               "additionalProperties": false,
               "properties": {
                 "host": { "type": "string", "description": "SMTP server hostname." },
-                "port": { "type": "string", "description": "SMTP server port, as a quoted string (e.g. \"587\")." },
+                "port": { "type": ["integer", "string"], "minimum": 1, "maximum": 65535, "description": "SMTP server port (e.g. 587). Empty leaves it unset." },
                 "userName": { "type": "string", "description": "SMTP username." },
                 "password": { "type": "string", "description": "SMTP password." },
                 "existingSecretName": { "type": "string", "description": "Existing Secret for the SMTP settings." },
