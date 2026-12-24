@@ -3763,6 +3763,23 @@ entries:
     version: 0.3.7
   joplin-server:
   - apiVersion: v2
+    appVersion: 3.8.1
+    created: "2026-12-24T14:19:35.287088121Z"
+    description: This server allows you to sync any Joplin client
+    digest: 3aaa94d606d8ea168f710c682efa8f3934793b37f4924bf92b15a77266deb3ec
+    home: https://github.com/laurent22/joplin
+    icon: https://raw.githubusercontent.com/laurent22/joplin/dev/Assets/LinuxIcons/256x256.png
+    kubeVersion: '>=1.23.0-0'
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: joplin-server
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/joplin-server-1.1.1/joplin-server-1.1.1.tgz
+    version: 1.1.1
+  - apiVersion: v2
     appVersion: 3.7.6
     created: "2026-12-20T13:47:00.718215614Z"
     description: This server allows you to sync any Joplin client
@@ -4471,6 +4488,26 @@ entries:
     - https://github.com/0hlov3/charts/releases/download/koffan-0.1.1/koffan-0.1.1.tgz
     version: 0.1.1
   linkwarden:
+  - apiVersion: v2
+    appVersion: v2.18.0
+    created: "2026-12-24T14:19:35.507056498Z"
+    description: Linkwarden is a self-hosted, open-source collaborative bookmark manager
+      that preserves a snapshot of every saved page.
+    digest: 688ba2d7c4a5a2035e56ecf37f2b4bfb0a198e0b4a7075d91b6dcbeca30c3d31
+    home: https://github.com/linkwarden/linkwarden
+    icon: https://docs.linkwarden.app/img/logo.png
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: linkwarden
+    sources:
+    - https://github.com/linkwarden/linkwarden
+    - https://docs.linkwarden.app/
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/linkwarden-1.2.1/linkwarden-1.2.1.tgz
+    version: 1.2.1
   - apiVersion: v2
     appVersion: v2.17.0
     created: "2026-12-20T13:47:01.122915145Z"
@@ -6495,6 +6532,33 @@ entries:
         - name: Chart Source
           url: https://github.com/0hlov3/charts/tree/main/charts/miniflux
     apiVersion: v2
+    appVersion: 2.3.7
+    created: "2026-12-24T14:19:35.686502847Z"
+    description: Miniflux is a minimalist and opinionated feed reader.
+    digest: 6be7226795e8471618da7f120d5951a1218f881f17fc1e8574a4dc72f09e961c
+    home: https://github.com/miniflux/v2
+    icon: https://avatars.githubusercontent.com/u/10584991?s=48&v=4
+    keywords:
+    - miniflux
+    - rss
+    - news
+    - feed
+    maintainers:
+    - email: dev@privatetrace.io
+      name: 0hlov3
+      url: https://schoenwald.aero
+    name: miniflux
+    type: application
+    urls:
+    - https://github.com/0hlov3/charts/releases/download/miniflux-0.3.1/miniflux-0.3.1.tgz
+    version: 0.3.1
+  - annotations:
+      artifacthub.io/links: |-
+        - name: App Source
+          url: https://github.com/miniflux/v2
+        - name: Chart Source
+          url: https://github.com/0hlov3/charts/tree/main/charts/miniflux
+    apiVersion: v2
     appVersion: 2.3.6
     created: "2026-12-20T13:47:01.487839558Z"
     description: Miniflux is a minimalist and opinionated feed reader.
@@ -8476,4 +8540,4 @@ entries:
     urls:
     - https://github.com/fSocietySocial/charts/releases/download/yopass-0.1.0/yopass-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-20T19:29:06.523422179Z"
+generated: "2026-12-24T14:19:35.687121455Z"
