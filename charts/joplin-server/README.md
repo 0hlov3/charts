@@ -6,7 +6,7 @@
 
 ## Upgrade to Joplin Server 3.8.1
 
-3.8.1 adds an option to disable email/password login on the API, emails users when a new app or browser signs in, and fixes leaving a share deleting its items for every member. No chart changes are needed. Back up the database before upgrading. See the [server changelog](https://joplinapp.org/help/about/changelog/server/).
+Joplin Server 3.8.1 emails users when a new app or browser signs in to their account, if `joplin.mailer.enabled` is set. It also fixes a bug where leaving a share could delete the shared items for all members. No values changes are needed. Back up the database before upgrading. See the [server changelog](https://joplinapp.org/help/about/changelog/server/).
 
 ## Upgrade to Joplin Server 3.7.6
 
