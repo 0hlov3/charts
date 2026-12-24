@@ -7,6 +7,18 @@ Deploy [Linkwarden](https://github.com/linkwarden/linkwarden), a self-hosted col
  - Helm 3.8+
  - An external PostgreSQL database
 
+## Upgrade to Linkwarden 2.18.0
+
+Linkwarden now limits sign-in attempts per client address (3 attempts every 10 seconds per sign-in path). It reads the address from `X-Forwarded-For`, and only when that header holds a single address; otherwise all clients share one count. Ingress controllers that clients reach directly usually send a single address. If a load balancer or CDN sits in front of the Ingress, configure the controller to resolve the real client address (for ingress-nginx, `use-forwarded-headers` or the real IP settings), or users may see "Too many attempts". As a last resort, turn the limits off:
+
+```yaml
+extraEnv:
+  - name: DISABLE_AUTH_RATE_LIMIT
+    value: "true"
+```
+
+Keep the Service internal: a client that reaches port 3000 directly can send its own `X-Forwarded-For` and get around the limits. See the [release notes](https://github.com/linkwarden/linkwarden/releases/tag/v2.18.0) and the [reverse proxy docs](https://docs.linkwarden.app/self-hosting/reverse-proxy).
+
 ## Installation
 
 Create Kubernetes Secrets for the NextAuth key and PostgreSQL credentials in
