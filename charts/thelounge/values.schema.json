@@ -118,6 +118,15 @@
   },
   "properties": {
     "replicaCount": { "type": "integer", "minimum": 0, "description": "Number of replicas." },
+    "strategy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Deployment strategy. Recreate stops the old Pod before starting the new one, so a ReadWriteOnce volume can move to another node.",
+      "properties": {
+        "type": { "type": "string", "enum": ["Recreate", "RollingUpdate"] },
+        "rollingUpdate": { "type": "object", "description": "maxSurge and maxUnavailable, used with RollingUpdate." }
+      }
+    },
     "imagePullSecrets": {
       "type": "array",
       "description": "imagePullSecrets to use for pulling images (e.g. [{name: my-secret}]).",

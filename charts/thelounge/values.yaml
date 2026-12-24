@@ -4,6 +4,11 @@
 
 replicaCount: 1
 
+# Deployment strategy. Recreate stops the old Pod before starting the new one,
+# so a ReadWriteOnce volume can move to another node.
+strategy:
+  type: Recreate
+
 image:
   registry: docker.io
   repository: thelounge/thelounge

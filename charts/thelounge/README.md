@@ -21,6 +21,10 @@ Replace `USERNAME` with the account name. The command prompts for a password.
 kubectl --namespace thelounge exec -it deployment/thelounge -- thelounge add USERNAME
 ```
 
+## Upgrade to chart 0.4.0
+
+The Deployment now uses the `Recreate` strategy by default. Kubernetes stops the old Pod before it starts the new one, so the ReadWriteOnce volume can move to another node, and the application is briefly unavailable during each update. Before this version, a rolling update could hang when the new Pod was scheduled on a different node. Set `strategy.type: RollingUpdate` only with a ReadWriteMany volume or without persistence.
+
 ## Upgrade to chart 0.3.0
 
 The chart now validates values against `values.schema.json`. Helm rejects unknown keys and wrong types instead of ignoring them, so a misspelled key or a key the chart does not use makes `helm install` and `helm upgrade` fail. Render your values before upgrading to find them:
