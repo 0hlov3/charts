@@ -69,6 +69,16 @@ kubectl --namespace gotosocial exec deployment/gotosocial -- \
   admin account promote --username USERNAME
 ```
 
+## Upgrade to chart 3.1.0
+
+The chart now validates values against `values.schema.json`. Helm rejects unknown keys and wrong types instead of ignoring them, so a misspelled key or a key the chart does not use makes `helm install` and `helm upgrade` fail. Render your values before upgrading to find them:
+
+```shell
+helm template gotosocial schoenwald/gotosocial --version 3.1.0 -f values.yaml > /dev/null
+```
+
+`gotosocial.config.smtp.port` must be a quoted string, such as `"587"`. A number already failed to render before this version. Keys left under `postgresql` from chart 2.x are still accepted.
+
 ## Upgrade to chart 3.0.0
 
 Chart 3.0.0 removes the bundled Bitnami PostgreSQL subchart
