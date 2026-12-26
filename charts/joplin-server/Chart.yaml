@@ -12,6 +12,6 @@ maintainers:
 kubeVersion: ">=1.23.0-0"
 type: application
 # ChartVersion
-version: "1.2.0"
+version: "1.2.1"
 # AppVersion
 appVersion: "3.8.1"
