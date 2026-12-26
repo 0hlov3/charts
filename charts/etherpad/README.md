@@ -52,12 +52,12 @@ Remove any other `postgresql.*` keys from your values. They are ignored.
 
 ## Upgrade from Etherpad 2.x
 
-Chart 0.6.0 uses `etherpad/etherpad:3.3.30` by default. Back up the database
+Chart 0.6.1 uses `etherpad/etherpad:3.4.0` by default. Back up the database
 before upgrading. The notes below cover changes introduced when moving from
 chart 0.3.0 (Etherpad 2.7.2) to the 0.4.x series. Review the upstream release
-notes for changes between your current Etherpad version and 3.3.30.
+notes for changes between your current Etherpad version and 3.4.0.
 
-Earlier 3.3.x fixes included:
+Changes in Etherpad 3.3.x and 3.4.0 include:
 
 - 3.3.4 fixes a stored XSS in the `createDiffHTML` API output (GHSA-6vx2-3gwr-958v).
 - 3.3.6 fixes an OIDC login bypass for accounts configured without a password
@@ -68,6 +68,18 @@ Earlier 3.3.x fixes included:
   `API_MAX_BODY_SIZE`). Larger `setText`/`setHTML` form posts now return 413.
 - 3.3.30 rate limits session transfers (`TOKEN_TRANSFER_RATE_LIMIT_WINDOW`,
   `TOKEN_TRANSFER_MAX_REQ_PER_IP`).
+- 3.3.31 fixes a reconnect message that could stop the server, unbounded
+  native .docx imports, and pad access that survived an authorization refusal.
+  With the chart default `soffice: null`, .docx imports now run with size,
+  time, and memory limits. A worker may use up to 512 MB of heap, and larger
+  or more complex documents are refused. Set the `IMPORT_MAX_*` Docker
+  variables from the upstream release notes through `extraEnv` to change
+  the limits.
+- 3.4.0 disconnects open group pad connections after their session is deleted
+  or expires, or after the pad stops being public. The 30-second access check
+  now runs on every server. Nested `EP__` overrides set through `extraEnv`
+  are now merged into `settings.json`; before, each one replaced its whole
+  top-level block.
 
 If you are upgrading from chart `0.3.0` (Etherpad `2.7.2`), the following
 chart changes apply even if you do not touch your `values.yaml`:
