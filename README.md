@@ -84,7 +84,11 @@ helm uninstall RELEASE_NAME --namespace NAMESPACE
 
 1. Fork the repository.
 2. Make your changes.
-3. Open a pull request.
+3. Validate the charts you changed, for example `scripts/validate-charts.sh etherpad`.
+   The script lints and renders each chart and checks the manifests with kubeconform.
+   Validation values for charts that need them live in `ci/<chart>/*-values.yaml`.
+   `scripts/install-ci-tools.sh <dir>` installs the pinned Helm and kubeconform versions.
+4. Open a pull request. Releases run only after the same validation passes.
 
 Report bugs or request changes in [GitHub Issues](https://github.com/0hlov3/charts/issues).
 

@@ -1,0 +1,7 @@
+# Minimal values for CI rendering and schema validation. Not for deployment.
+env:
+  nextauth:
+    secret: ci-render-only
+externalPostgresql:
+  username: linkwarden
+  password: ci-render-only

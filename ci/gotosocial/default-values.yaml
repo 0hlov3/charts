@@ -1,0 +1,4 @@
+# Minimal values for CI rendering and schema validation. Not for deployment.
+gotosocial:
+  config:
+    host: gotosocial.example.org

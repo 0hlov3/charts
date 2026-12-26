@@ -1,0 +1,9 @@
+# Renders the optional Dragonfly subchart. CI rendering only; not for deployment.
+config:
+  server:
+    server_name: matrix.example.org
+    public_baseurl: https://matrix.example.org
+sqlite:
+  enabled: true
+dragonfly:
+  enabled: true

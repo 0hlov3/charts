@@ -1,0 +1,37 @@
+name: Validate Charts
+
+# Runs on pull requests, and from release.yml before every release.
+# The checks live in scripts/validate-charts.sh so that they do not depend on
+# GitHub Actions.
+on:
+  pull_request:
+  workflow_call:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned tools
+        run: |
+          scripts/install-ci-tools.sh "$RUNNER_TEMP/bin"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Pull requests check the charts they change. Before a release, every
+      # chart is checked, because the release publishes any chart changed since
+      # its last release, not only the charts in the pushed commits.
+      - name: Validate charts
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            scripts/validate-charts.sh --changed-since "$BASE_SHA"
+          else
+            scripts/validate-charts.sh
+          fi

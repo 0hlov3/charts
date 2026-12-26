@@ -1,0 +1,7 @@
+# Minimal values for CI rendering and schema validation. Not for deployment.
+config:
+  server:
+    server_name: matrix.example.org
+    public_baseurl: https://matrix.example.org
+sqlite:
+  enabled: true
