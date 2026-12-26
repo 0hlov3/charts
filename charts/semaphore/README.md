@@ -1,8 +1,19 @@
 # Semaphore Helm chart
 
-This chart deploys Semaphore with an optional Ingress.
+This chart deploys [Semaphore](https://github.com/NickColley/semaphore), a web
+client for Mastodon, with an optional Ingress. It is not related to Semaphore UI.
 
 The opt-in Cilium network policy requires Cilium and its `CiliumNetworkPolicy` CRD. See the [repository guide](../../README.md#cilium-network-policies) for ingress and egress behavior.
+
+## Deprecation
+
+Chart 0.4.0 marks this chart as deprecated. The upstream repository is
+archived and no longer maintained, and Semaphore has no release after 1.0.0.
+The default image, `docker.io/0hlov3/semaphore:v1.0.0`, was built in March 2023
+and does not receive base image or security updates.
+
+The chart stays available, and existing releases keep working. It will receive
+no application updates. Plan to move to another Mastodon client.
 
 ## Upgrade to chart 0.3.0
 

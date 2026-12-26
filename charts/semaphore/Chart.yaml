@@ -3,6 +3,8 @@ name: semaphore
 description: A Helm chart for Kubernetes to deploy semaphore
 icon: https://user-images.githubusercontent.com/2445413/213867232-8bd90121-8812-446e-8c2f-d4000388d449.png
 home: https://github.com/NickColley/semaphore
+# Upstream archived the repository; the chart receives no application updates.
+deprecated: true
 
 # A chart can be either an 'application' or a 'library' chart.
 #
@@ -17,7 +19,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 0.3.0
+version: 0.4.0
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
