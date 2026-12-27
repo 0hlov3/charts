@@ -20,3 +20,11 @@
   echo "Visit http://127.0.0.1:8080 to use your application"
   kubectl --namespace {{ .Release.Namespace }} port-forward $POD_NAME 8080:$CONTAINER_PORT
 {{- end }}
+{{- if eq .Values.etherpad.advanced.authenticationMethod "sso" }}
+{{- if not .Values.etherpad.sso.existingSecret.enabled }}
+
+WARNING: Etherpad's built-in single sign-on uses its public default client
+secrets ("admin" and "user"). Set etherpad.sso.existingSecret to read your own
+secrets from a Kubernetes Secret.
+{{- end }}
+{{- end }}

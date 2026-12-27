@@ -176,6 +176,42 @@ etherpad:
     authenticationMethod: apikey
 ```
 
+#### Single sign-on client secrets
+
+With `authenticationMethod: sso`, Etherpad registers two OpenID Connect
+clients, `admin_client` and `user_client`. Unless you set them, their secrets
+are Etherpad's public defaults `admin` and `user`. Etherpad 3.4.0 allows these
+clients only the authorization code flow, so the secrets alone do not grant a
+token or API access, but anyone who obtains an authorization code can redeem
+it. Set your own secrets from a Kubernetes Secret, for example one created by
+External Secrets Operator:
+
+```yaml
+etherpad:
+  general:
+    admin:
+      existingSecret:
+        enabled: true
+        secretName: etherpad
+        secretKey: admin-password
+    user:
+      existingSecret:
+        enabled: true
+        secretName: etherpad
+        secretKey: user-password
+  sso:
+    issuer: https://pad.example.org
+    existingSecret:
+      enabled: true
+      secretName: etherpad
+      adminClientSecretKey: admin-client-secret
+      userClientSecretKey: user-client-secret
+```
+
+The chart only references the Secret and never stores or generates these
+values. Without the new settings, chart 0.7.0 renders the same environment as
+0.6.1. Do not also set `ADMIN_SECRET` or `USER_SECRET` in `extraEnv`.
+
 ### IP logging
 
 `etherpad.logging.disableIPLogging` (boolean) is retained for compatibility.
@@ -289,19 +325,38 @@ externalPostgresql:
 
 ### Etherpad general settings
 
-| Name                                               | Description                                                                                                                     | Value                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `etherpad.general.title`                           | The name of the Etherpad instance, shown in the UI                                                                              | `Etherpad`                   |
-| `etherpad.general.favicon`                         | Favicon: either the default name or a fully specified URL to your own favicon                                                   | `null`                       |
-| `etherpad.general.defaultPadText`                  | The default text of a newly created pad (see values.yaml for the full default text)                                             | `"Welcome to Etherpad! ..."` |
-| `etherpad.general.ip`                              | IP address Etherpad binds to inside the container. Change to :: for IPv6                                                        | `0.0.0.0`                    |
-| `etherpad.general.port`                            | TCP port Etherpad listens on inside the container                                                                               | `9001`                       |
-| `etherpad.general.admin.password`                  | Plain-text password for the built-in "admin" user. Leave empty to skip creating it. Ignored when existingSecret.enabled is true | `""`                         |
-| `etherpad.general.admin.existingSecret`            | Read the admin password from an existing Secret instead of the plain-text value above                                           |                              |
-| `etherpad.general.admin.existingSecret.enabled`    | Read ADMIN_PASSWORD from existingSecret.secretName/secretKey instead of etherpad.general.admin.password                         | `false`                      |
-| `etherpad.general.admin.existingSecret.secretName` | Name of the existing Secret containing the admin password                                                                       | `etherpad`                   |
-| `etherpad.general.admin.existingSecret.secretKey`  | Key inside existingSecret.secretName that holds the admin password                                                              | `admin-password`             |
-| `etherpad.general.userPassword`                    | Plain-text password for the built-in first "user" account. Leave empty to skip creating it                                      | `""`                         |
+| Name                                               | Description                                                                                                                                  | Value                        |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `etherpad.general.title`                           | The name of the Etherpad instance, shown in the UI                                                                                           | `Etherpad`                   |
+| `etherpad.general.favicon`                         | Favicon: either the default name or a fully specified URL to your own favicon                                                                | `null`                       |
+| `etherpad.general.defaultPadText`                  | The default text of a newly created pad (see values.yaml for the full default text)                                                          | `"Welcome to Etherpad! ..."` |
+| `etherpad.general.ip`                              | IP address Etherpad binds to inside the container. Change to :: for IPv6                                                                     | `0.0.0.0`                    |
+| `etherpad.general.port`                            | TCP port Etherpad listens on inside the container                                                                                            | `9001`                       |
+| `etherpad.general.admin.password`                  | Plain-text password for the built-in "admin" user. Leave empty to skip creating it. Ignored when existingSecret.enabled is true              | `""`                         |
+| `etherpad.general.admin.existingSecret`            | Read the admin password from an existing Secret instead of the plain-text value above                                                        |                              |
+| `etherpad.general.admin.existingSecret.enabled`    | Read ADMIN_PASSWORD from existingSecret.secretName/secretKey instead of etherpad.general.admin.password                                      | `false`                      |
+| `etherpad.general.admin.existingSecret.secretName` | Name of the existing Secret containing the admin password                                                                                    | `etherpad`                   |
+| `etherpad.general.admin.existingSecret.secretKey`  | Key inside existingSecret.secretName that holds the admin password                                                                           | `admin-password`             |
+| `etherpad.general.userPassword`                    | Plain-text password for the built-in first "user" account. Leave empty to skip creating it. Ignored when user.existingSecret.enabled is true | `""`                         |
+| `etherpad.general.user.existingSecret`             | Read the "user" account's password from an existing Secret instead of userPassword                                                           |                              |
+| `etherpad.general.user.existingSecret.enabled`     | Read USER_PASSWORD from existingSecret.secretName/secretKey instead of etherpad.general.userPassword                                         | `false`                      |
+| `etherpad.general.user.existingSecret.secretName`  | Name of the existing Secret containing the user password                                                                                     | `etherpad`                   |
+| `etherpad.general.user.existingSecret.secretKey`   | Key inside existingSecret.secretName that holds the user password                                                                            | `user-password`              |
+
+### Etherpad single sign-on (SSO)
+
+| Name                                               | Description                                                                                                                                                                                    | Value                 |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `etherpad.sso`                                     | Etherpad's built-in OpenID Connect provider (authenticationMethod sso) and its clients admin_client and user_client. The admin UI login form at /admin/login does not depend on these settings |                       |
+| `etherpad.sso.issuer`                              | Public URL of Etherpad, advertised as the OpenID Connect issuer in discovery and tokens (SSO_ISSUER), e.g. https://pad.example.org. Empty keeps Etherpad's default, http://localhost:9001      | `""`                  |
+| `etherpad.sso.adminRedirectUri`                    | Redirect URI of admin_client (ADMIN_REDIRECT). Empty uses issuer + /admin/ when issuer is set, otherwise Etherpad's default http://localhost:9001/admin/                                       | `""`                  |
+| `etherpad.sso.userRedirectUri`                     | Redirect URI of user_client (USER_REDIRECT). Empty uses issuer + / when issuer is set, otherwise Etherpad's default http://localhost:9001/                                                     | `""`                  |
+| `etherpad.sso.existingSecret`                      | Read the client secrets from an existing Secret. Without it, Etherpad uses its public defaults "admin" and "user"                                                                              |                       |
+| `etherpad.sso.existingSecret.enabled`              | Read ADMIN_SECRET and USER_SECRET from existingSecret.secretName                                                                                                                               | `false`               |
+| `etherpad.sso.existingSecret.secretName`           | Name of the existing Secret containing the client secrets                                                                                                                                      | `etherpad`            |
+| `etherpad.sso.existingSecret.adminClientSecretKey` | Key holding the admin_client secret (ADMIN_SECRET)                                                                                                                                             | `admin-client-secret` |
+| `etherpad.sso.existingSecret.userClientSecretKey`  | Key holding the user_client secret (USER_SECRET)                                                                                                                                               | `user-client-secret`  |
+| `etherpad.sso.existingSecret.cookieKeySecretKey`   | Optional key holding the OIDC cookie signing key (OIDC_COOKIE_KEY). Empty lets Etherpad derive one from its database                                                                           | `""`                  |
 
 ### Etherpad pad options
 

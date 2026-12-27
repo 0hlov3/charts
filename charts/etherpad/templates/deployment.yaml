@@ -53,9 +53,50 @@ spec:
             - name: ADMIN_PASSWORD
               value: {{ .Values.etherpad.general.admin.password }}
             {{- end }}
-            {{- if ne .Values.etherpad.general.userPassword "" }}
+            {{- if .Values.etherpad.general.user.existingSecret.enabled }}
+            - name: USER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.etherpad.general.user.existingSecret.secretName }}
+                  key: {{ .Values.etherpad.general.user.existingSecret.secretKey }}
+            {{- else if ne .Values.etherpad.general.userPassword "" }}
             - name: USER_PASSWORD
               value: {{  .Values.etherpad.general.userPassword }}
+            {{- end }}
+            {{- /* Unset values keep Etherpad's own defaults, as before chart 0.7.0. */}}
+            {{- with .Values.etherpad.sso }}
+            {{- $issuer := .issuer | trimSuffix "/" }}
+            {{- if $issuer }}
+            - name: SSO_ISSUER
+              value: {{ $issuer | quote }}
+            {{- end }}
+            {{- if or .adminRedirectUri $issuer }}
+            - name: ADMIN_REDIRECT
+              value: {{ .adminRedirectUri | default (printf "%s/admin/" $issuer) | quote }}
+            {{- end }}
+            {{- if or .userRedirectUri $issuer }}
+            - name: USER_REDIRECT
+              value: {{ .userRedirectUri | default (printf "%s/" $issuer) | quote }}
+            {{- end }}
+            {{- if .existingSecret.enabled }}
+            - name: ADMIN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .existingSecret.secretName }}
+                  key: {{ .existingSecret.adminClientSecretKey }}
+            - name: USER_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .existingSecret.secretName }}
+                  key: {{ .existingSecret.userClientSecretKey }}
+            {{- with .existingSecret.cookieKeySecretKey }}
+            - name: OIDC_COOKIE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.etherpad.sso.existingSecret.secretName }}
+                  key: {{ . }}
+            {{- end }}
+            {{- end }}
             {{- end }}
             - name: PAD_OPTIONS_NO_COLORS
               value: {{ .Values.etherpad.padOptions.NoColors |quote }}

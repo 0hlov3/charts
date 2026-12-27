@@ -52,8 +52,40 @@ etherpad:
         secretName: etherpad
         ## @param etherpad.general.admin.existingSecret.secretKey Key inside existingSecret.secretName that holds the admin password
         secretKey: admin-password
-    ## @param etherpad.general.userPassword Plain-text password for the built-in first "user" account. Leave empty to skip creating it
+    ## @param etherpad.general.userPassword Plain-text password for the built-in first "user" account. Leave empty to skip creating it. Ignored when user.existingSecret.enabled is true
     userPassword: ""
+    user:
+      ## @extra etherpad.general.user.existingSecret Read the "user" account's password from an existing Secret instead of userPassword
+      existingSecret:
+        ## @param etherpad.general.user.existingSecret.enabled Read USER_PASSWORD from existingSecret.secretName/secretKey instead of etherpad.general.userPassword
+        enabled: false
+        ## @param etherpad.general.user.existingSecret.secretName Name of the existing Secret containing the user password
+        secretName: etherpad
+        ## @param etherpad.general.user.existingSecret.secretKey Key inside existingSecret.secretName that holds the user password
+        secretKey: user-password
+
+## @section Etherpad single sign-on (SSO)
+
+  ## @extra etherpad.sso Etherpad's built-in OpenID Connect provider (authenticationMethod sso) and its clients admin_client and user_client. The admin UI login form at /admin/login does not depend on these settings
+  sso:
+    ## @param etherpad.sso.issuer Public URL of Etherpad, advertised as the OpenID Connect issuer in discovery and tokens (SSO_ISSUER), e.g. https://pad.example.org. Empty keeps Etherpad's default, http://localhost:9001
+    issuer: ""
+    ## @param etherpad.sso.adminRedirectUri Redirect URI of admin_client (ADMIN_REDIRECT). Empty uses issuer + /admin/ when issuer is set, otherwise Etherpad's default http://localhost:9001/admin/
+    adminRedirectUri: ""
+    ## @param etherpad.sso.userRedirectUri Redirect URI of user_client (USER_REDIRECT). Empty uses issuer + / when issuer is set, otherwise Etherpad's default http://localhost:9001/
+    userRedirectUri: ""
+    ## @extra etherpad.sso.existingSecret Read the client secrets from an existing Secret. Without it, Etherpad uses its public defaults "admin" and "user"
+    existingSecret:
+      ## @param etherpad.sso.existingSecret.enabled Read ADMIN_SECRET and USER_SECRET from existingSecret.secretName
+      enabled: false
+      ## @param etherpad.sso.existingSecret.secretName Name of the existing Secret containing the client secrets
+      secretName: etherpad
+      ## @param etherpad.sso.existingSecret.adminClientSecretKey Key holding the admin_client secret (ADMIN_SECRET)
+      adminClientSecretKey: admin-client-secret
+      ## @param etherpad.sso.existingSecret.userClientSecretKey Key holding the user_client secret (USER_SECRET)
+      userClientSecretKey: user-client-secret
+      ## @param etherpad.sso.existingSecret.cookieKeySecretKey Optional key holding the OIDC cookie signing key (OIDC_COOKIE_KEY). Empty lets Etherpad derive one from its database
+      cookieKeySecretKey: ""
 
 ## @section Etherpad pad options
 

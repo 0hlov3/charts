@@ -141,7 +141,43 @@
                 }
               }
             },
-            "userPassword": { "type": "string", "description": "Plain-text password for the built-in \"user\" account. Empty skips creating it." }
+            "userPassword": { "type": "string", "description": "Plain-text password for the built-in \"user\" account. Empty skips creating it." },
+            "user": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "existingSecret": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "enabled": { "type": "boolean", "description": "Read USER_PASSWORD from an existing Secret." },
+                    "secretName": { "type": "string", "minLength": 1, "description": "Name of the existing Secret." },
+                    "secretKey": { "type": "string", "minLength": 1, "description": "Key inside the Secret holding the user password." }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sso": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Etherpad's built-in OpenID Connect provider.",
+          "properties": {
+            "issuer": { "type": "string", "pattern": "^(https?://[^/]+.*)?$", "description": "Public URL used as the OpenID Connect issuer (SSO_ISSUER). Empty keeps Etherpad's default." },
+            "adminRedirectUri": { "type": "string", "pattern": "^(https?://.+)?$", "description": "Redirect URI of admin_client (ADMIN_REDIRECT)." },
+            "userRedirectUri": { "type": "string", "pattern": "^(https?://.+)?$", "description": "Redirect URI of user_client (USER_REDIRECT)." },
+            "existingSecret": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "enabled": { "type": "boolean", "description": "Read ADMIN_SECRET and USER_SECRET from an existing Secret." },
+                "secretName": { "type": "string", "minLength": 1, "description": "Name of the existing Secret." },
+                "adminClientSecretKey": { "type": "string", "minLength": 1, "description": "Key holding the admin_client secret." },
+                "userClientSecretKey": { "type": "string", "minLength": 1, "description": "Key holding the user_client secret." },
+                "cookieKeySecretKey": { "type": "string", "description": "Optional key holding OIDC_COOKIE_KEY." }
+              }
+            }
           }
         },
         "padOptions": {
