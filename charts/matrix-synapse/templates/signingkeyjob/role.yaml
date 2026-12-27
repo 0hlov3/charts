@@ -19,6 +19,14 @@ rules:
       - {{ $name }}
     verbs:
       - get
-      - update
       - patch
+  # Read only: tells an existing installation from a new one.
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    resourceNames:
+      - {{ include "matrix-synapse.fullname" . }}
+    verbs:
+      - get
 {{- end }}

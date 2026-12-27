@@ -440,6 +440,7 @@
           "additionalProperties": false,
           "properties": {
             "enabled": { "type": "boolean", "description": "Run a Job that generates the signing key if it does not exist." },
+            "allowGenerateOnUpgrade": { "type": "boolean", "description": "Let the Job generate a key for an existing release whose Secret holds none. Only for a server that never had a key." },
             "storeSecretImage": { "type": "object", "description": "Deprecated since chart 1.2.0 and ignored: the Job now stores the key with the Synapse image. Accepted so existing overrides keep validating." }
           }
         },

@@ -418,6 +418,8 @@ signingkey:
   job:
     ## @param signingkey.job.enabled Run a Job that generates a signing key and stores it in the chart's Secret if that Secret holds no key yet. The Job uses the Synapse image for both steps
     enabled: false
+    ## @param signingkey.job.allowGenerateOnUpgrade Let the Job generate a key for an existing release whose Secret holds none. Only for a server that never had a key: a new key changes its federation identity. Set it once, then remove it
+    allowGenerateOnUpgrade: false
   ## @param signingkey.existingSecret The Secret of the SinginKey if Exists
   existingSecret: ""
   ## @param signingkey.existingSecretKey The Secret Key of the SinginKey where the key is stored

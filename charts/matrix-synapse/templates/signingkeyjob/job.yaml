@@ -1,11 +1,20 @@
 {{- $signingKeyJobEnabled := include "matrix-synapse.checkSigningKeyConfiguration" . | trim -}}
 {{- if eq $signingKeyJobEnabled "true" }}
-{{ $name := include "matrix-synapse.signingKeyFullName" . }}
+{{- $name := include "matrix-synapse.signingKeyFullName" . }}
+{{- $image := printf "%s/%s:%s" .Values.image.registry .Values.image.repository (.Values.image.tag | default .Chart.AppVersion) }}
+{{- $isInstall := ternary "true" "false" .Release.IsInstall }}
+{{- $allowGenerate := ternary "true" "false" (.Values.signingkey.job.allowGenerateOnUpgrade | default false) }}
+{{- /*
+A Job's Pod template is immutable. The name changes with everything the
+template depends on, so an upgrade creates a new Job instead of patching the
+old one. The Pod labels leave out the chart and app versions for the same reason.
+*/}}
+{{- $hash := printf "%s|%s|%s|%s|%s" $image (.Files.Get "scripts/signingkey.py") $isInstall $allowGenerate (toJson .Values.signingkey.resources) | sha256sum | trunc 8 }}
 ---
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: {{ $name }}
+  name: {{ printf "%s-%s" ($name | trunc 54 | trimSuffix "-") $hash }}
   annotations:
     argocd.argoproj.io/sync-wave: "-5"
     argocd.argoproj.io/hook: Sync
@@ -13,51 +22,44 @@ metadata:
   labels:
     {{- include "matrix-synapse.signingKeylabels" . | nindent 4 }}
 spec:
-  ttlSecondsAfterFinished: 30
+  backoffLimit: 2
   template:
     metadata:
       labels:
-        {{- include "matrix-synapse.signingKeylabels" . | nindent 8 }}
+        # Not the Synapse selector labels: the Service must not send traffic
+        # to this Pod.
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: signingkey
     spec:
-      initContainers:
-        - command:
-            - sh
-            - -c
-            - |
-              echo "Generating signing key..."
-              if which generate_signing_key.py >/dev/null; then
-                generate_signing_key.py -o /synapse/keys/signing.key
-              else
-                generate_signing_key -o /synapse/keys/signing.key
-              fi
-          image: "{{ .Values.image.registry}}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          name: signing-key-generate
-          resources:
-            {{- toYaml .Values.signingkey.resources | nindent 12 }}
-          volumeMounts:
-            - mountPath: /synapse/keys
-              name: synapse-keys
       containers:
         # Runs in the Synapse image and calls the Kubernetes API with the
         # Python standard library, so no separate kubectl image is needed.
-        - command:
+        - name: signing-key
+          image: {{ $image | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command:
             - python3
             - /scripts/signingkey.py
           env:
             - name: SECRET_NAME
-              value: {{ $name }}
-          image: "{{ .Values.image.registry}}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          name: signing-key-upload
+              value: {{ $name | quote }}
+            - name: DEPLOYMENT_NAME
+              value: {{ include "matrix-synapse.fullname" . | quote }}
+            - name: RELEASE_IS_INSTALL
+              value: {{ $isInstall | quote }}
+            - name: ALLOW_GENERATE_ON_UPGRADE
+              value: {{ $allowGenerate | quote }}
           resources:
             {{- toYaml .Values.signingkey.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
           volumeMounts:
             - mountPath: /scripts
               name: scripts
-              readOnly: true
-            - mountPath: /synapse/keys
-              name: synapse-keys
               readOnly: true
       restartPolicy: Never
       serviceAccountName: {{ $name }}
@@ -66,9 +68,4 @@ spec:
           configMap:
             name: {{ $name }}-scripts
             defaultMode: 0444
-        - name: synapse-keys
-          emptyDir: {}
-  parallelism: 1
-  completions: 1
-  backoffLimit: 1
 {{- end }}
