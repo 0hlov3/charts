@@ -427,6 +427,15 @@ signingkey:
   ## @param signingkey.resources Resources of the SigningKeyJob Containers
   resources: {}
 
+## @section Generated secrets
+## A hook Job keeps registration_shared_secret and macaroon_secret_key in the Secret <fullname>-generated when neither a value nor an existingSecret is set for them.
+###############################################################
+secretsJob:
+  ## @param secretsJob.allowGenerateOnUpgrade Let the Job generate a value for an existing release when it cannot copy the current one, for example after switching away from an existingSecret. A new macaroon_secret_key invalidates guest sessions, unsubscribe links and SSO logins in progress
+  allowGenerateOnUpgrade: false
+  ## @param secretsJob.resources Resources of the secrets Job container
+  resources: {}
+
 ## @section Cilium network policy
 ## @param ciliumNetworkPolicy.enabled Create a CiliumNetworkPolicy for this chart's application Pods. Requires Cilium and its CRD.
 ## @param ciliumNetworkPolicy.allowIngressControllers Allow the ingress-nginx and ingress-nginx-internal controller Pods to reach the named http port.

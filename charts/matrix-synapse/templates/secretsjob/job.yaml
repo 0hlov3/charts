@@ -1,0 +1,59 @@
+{{- $keys := include "matrix-synapse.generatedSecretKeys" . }}
+{{- if $keys }}
+{{- $name := include "matrix-synapse.secretsJobName" . }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $name }}
+  annotations:
+    {{- include "matrix-synapse.secretsJobAnnotations" (dict "weight" "0") | nindent 4 }}
+  labels:
+    {{- include "matrix-synapse.labels" . | nindent 4 }}
+    app.kubernetes.io/component: secrets
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: secrets
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ $name }}
+      containers:
+        - name: secrets
+          image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: [python3, /scripts/secrets-init.py]
+          env:
+            - name: SECRET_NAME
+              value: {{ include "matrix-synapse.generatedSecretsName" . | quote }}
+            - name: SECRET_KEYS
+              value: {{ $keys | quote }}
+            - name: DEPLOYMENT_NAME
+              value: {{ include "matrix-synapse.fullname" . | quote }}
+            - name: CONTAINER_NAME
+              value: {{ .Chart.Name | quote }}
+            - name: ALLOW_GENERATE_ON_UPGRADE
+              value: {{ .Values.secretsJob.allowGenerateOnUpgrade | default false | quote }}
+            - name: SECRET_LABELS
+              value: {{ dict "app.kubernetes.io/name" (include "matrix-synapse.name" .) "app.kubernetes.io/instance" .Release.Name "app.kubernetes.io/component" "generated-secrets" | toJson | quote }}
+          resources:
+            {{- toYaml .Values.secretsJob.resources | nindent 12 }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          volumeMounts:
+            - name: script
+              mountPath: /scripts
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: {{ $name }}-script
+            defaultMode: 0444
+{{- end }}

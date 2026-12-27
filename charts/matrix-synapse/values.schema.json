@@ -430,6 +430,15 @@
     "nodeSelector": { "type": "object" },
     "tolerations": { "type": "array", "items": { "type": "object" } },
     "affinity": { "type": "object" },
+    "secretsJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Hook Job that keeps generated registration and macaroon secrets in a Secret.",
+      "properties": {
+        "allowGenerateOnUpgrade": { "type": "boolean", "description": "Generate a value for an existing release when the current one cannot be copied." },
+        "resources": { "$ref": "#/$defs/resourceRequirements", "description": "Resources for the secrets Job container." }
+      }
+    },
     "signingkey": {
       "type": "object",
       "additionalProperties": false,

@@ -10,6 +10,63 @@ This chart was refactored after earlier releases. Compare your existing values
 with `values.yaml` and back up the database, media, and signing key before
 upgrading. Keep `config.server.server_name` unchanged for an existing server.
 
+## Upgrade to chart 1.4.0
+
+Synapse now reads `registration_shared_secret` and `macaroon_secret_key` from
+files instead of environment variables, and the chart no longer generates new
+values on every render. No values change.
+
+| Your configuration | What 1.4.0 does |
+| --- | --- |
+| `existingSecret` | Mounts the same Secret key as a file. No Job, no extra RBAC |
+| A value in `values.yaml` | Stores it in the chart's config Secret instead of the Deployment |
+| Neither (default) | A hook Job copies the value the running Deployment uses into the Secret `<release>-matrix-synapse-generated` before the Deployment changes, and keeps it there |
+
+The hook Job runs before every install and upgrade: as a Helm
+`pre-install`/`pre-upgrade` hook for the Helm CLI and Flux, and as a `PreSync`
+hook in Argo CD. It never replaces a stored value. If it cannot copy a value,
+for example because the release used an `existingSecret` before, it fails and
+the Deployment stays unchanged. Set `secretsJob.allowGenerateOnUpgrade: true`
+once to accept a new value instead.
+
+**Additional RBAC requirement.** With generated values (the default), the chart
+now creates a ServiceAccount, a Role and a RoleBinding for the hook Job and
+deletes them once it succeeds. The user or controller that installs the chart
+(Helm, Argo CD, Flux) therefore needs permission to create and delete Roles
+and RoleBindings in the namespace. Chart 1.3.0 and earlier did not need this
+unless `signingkey.job.enabled` was set. If the installer lacks it, the
+upgrade fails before anything changes; nothing falls back to the old
+behaviour. The fix is to set both secrets through `existingSecret`. The Role
+allows:
+
+- `create` on Secrets (Kubernetes cannot limit create to one name);
+- `get` and `patch` on `<release>-matrix-synapse-generated`;
+- `get` on the Synapse Deployment.
+
+**Existing Secrets.** `config.registration.existingSecret` and
+`config.apiConfiguration.existingSecret` work unchanged. The chart mounts the
+same keys as files, renders no Job and no RBAC for them, and never writes to
+those Secrets.
+
+**Rollback.** A rollback to chart 1.3.0 or earlier works, but those charts
+render new random values again for generated secrets, so the running values
+change. Upgrading to 1.4.0 again restores the stored values, which changes
+them once more. Values from `existingSecret` or `values.yaml` are not
+affected.
+
+**Backup.** Back up `<release>-matrix-synapse-generated` together with the
+signing key (see [Signing key](#signing-key)):
+
+```shell
+kubectl get secret <release>-matrix-synapse-generated -o yaml > generated-secrets-backup.yaml
+```
+
+To restore, remove `metadata.resourceVersion`, `metadata.uid` and
+`metadata.creationTimestamp` from the file and apply it before the next
+upgrade. If the Secret is lost from a 1.4.0 release, the hook Job refuses to
+generate new values and the upgrade stops until you restore it or set
+`secretsJob.allowGenerateOnUpgrade: true` once.
+
 ## Upgrade to chart 1.3.0
 
 Chart 1.3.0 fixes a signing key bug in releases that use `signingkey.job.enabled`
@@ -146,6 +203,36 @@ externalPostgresql:
       username: "db-username-key"
       password: "db-password-key"
 ```
+
+### Registration and macaroon secrets
+
+`registration_shared_secret` lets anyone who knows it register users,
+including admins. `macaroon_secret_key` signs guest access tokens, the
+unsubscribe links in notification emails and single sign-on logins in progress.
+Changing it invalidates those, but not regular logins.
+
+Synapse reads both from files under `/synapse/secret-files`
+(`registration_shared_secret_path`, `macaroon_secret_key_path`). Each comes
+from one of three sources:
+
+- `config.registration.existingSecret` and
+  `config.apiConfiguration.existingSecret`: a Secret you manage, for example
+  with External Secrets Operator. The chart only mounts it.
+- `config.registration.registration_shared_secret` and
+  `config.apiConfiguration.macaroon_secret_key`: plain values. They end up in
+  the chart's config Secret, in your values files and in the Helm release
+  history. Prefer `existingSecret`.
+- Neither: the hook Job generates a value once for a new installation and
+  keeps it in `<release>-matrix-synapse-generated`. The Secret is not part of
+  the Helm release, so `helm uninstall` leaves it in place.
+
+Releases installed with chart 1.3.0 or earlier passed generated and plain
+values as environment variables of the Deployment. Anyone who could read the
+Deployment could read them, and the Helm release history (the
+`sh.helm.release.v1.*` Secrets) still contains them after the upgrade to 1.4.0.
+If people outside the operators could read Deployments in the namespace,
+consider replacing the values. Old release revisions expire with Helm's
+history limit (`--history-max`, 10 by default; Flux keeps 5).
 
 ### Signing key
 
@@ -377,6 +464,13 @@ that fail to apply, including the signing key Secret.
 | `signingkey.existingSecret`             | The Secret of the SinginKey if Exists                                                                                                                                                      | `""`    |
 | `signingkey.existingSecretKey`          | The Secret Key of the SinginKey where the key is stored                                                                                                                                    | `""`    |
 | `signingkey.resources`                  | Resources of the SigningKeyJob Containers                                                                                                                                                  | `{}`    |
+
+### Generated secrets
+
+| Name                                | Description                                                                                                                                                                                                                                           | Value   |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `secretsJob.allowGenerateOnUpgrade` | Let the Job generate a value for an existing release when it cannot copy the current one, for example after switching away from an existingSecret. A new macaroon_secret_key invalidates guest sessions, unsubscribe links and SSO logins in progress | `false` |
+| `secretsJob.resources`              | Resources of the secrets Job container                                                                                                                                                                                                                | `{}`    |
 
 ### Cilium network policy
 
